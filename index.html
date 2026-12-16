@@ -381,8 +381,6 @@ function encRender(){const ai=Math.floor(encPage/2),a=encAnimals[ai];
    inp.value=correct[inp.dataset.f];all[a[1]][inp.dataset.f]=correct[inp.dataset.f];});
   localStorage.setItem('vadleso-enc',JSON.stringify(all));
   document.getElementById('encmsg').textContent=wrong?'Nem is így emlékszem rá. Ezt kijavítom.':'Így emlékszem rá, beírtam.';};}
-document.getElementById('encprev').onclick=e=>{e.stopPropagation();const leaf=document.getElementById('leaf');leaf.innerHTML=document.getElementById('encspread').innerHTML;leaf.className='turnBack';void leaf.offsetWidth;leaf.classList.add('go');setTimeout(()=>{encPage=(encPage+encAnimals.length*2-1)%(encAnimals.length*2);encRender();},580);setTimeout(()=>{leaf.className='';},1200);};
-document.getElementById('encnext').onclick=e=>{e.stopPropagation();const leaf=document.getElementById('leaf');leaf.innerHTML=document.getElementById('encspread').innerHTML;leaf.className='';void leaf.offsetWidth;leaf.classList.add('turn');setTimeout(()=>{encPage=(encPage+1)%(encAnimals.length*2);encRender();},580);setTimeout(()=>{leaf.className='';},1200);};
 encRender();
 
 document.getElementById('encback').onclick=e=>{e.stopPropagation();document.getElementById('encbook').classList.remove('open');document.getElementById('pickbook').style.display='block';document.getElementById('enc').style.backgroundImage="url('assets/asztal-konyv.jpg')";setTimeout(()=>document.getElementById('enc').classList.remove('on'),500);};
@@ -390,8 +388,7 @@ document.getElementById('encback').onclick=e=>{e.stopPropagation();document.getE
 let dragX=null;const encEl=document.getElementById('encbook');
 encEl.addEventListener('pointerdown',e=>{dragX=e.clientX;});
 encEl.addEventListener('pointerup',e=>{if(dragX===null)return;const dx=e.clientX-dragX;dragX=null;
- if(dx<-50)document.getElementById('encnext').click();
- else if(dx>50)document.getElementById('encprev').click();});
+ if(dx<-50&&pageFlip)pageFlip.flipNext();else if(dx>50&&pageFlip)pageFlip.flipPrev();});
 
 let pageFlip=null;
 function buildFlip(){
