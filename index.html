@@ -148,7 +148,14 @@ button:active{transform:scale(.98)}
 #encsave{border:1px solid #8a6d3b;border-radius:999px;padding:10px 22px;font-family:Georgia,serif;font-size:16px;background:#efe3c2;color:#3d2c1c}
 .encnav button,#encback{padding:8px 14px;font-size:14px}
 #leaf{overflow:hidden;padding:14px}
-#encbook{height:82vh;display:flex;flex-direction:column}#encspread{flex:1;overflow:hidden}#encspread img{height:52vh!important;object-fit:cover}</style>
+#encbook{height:82vh;display:flex;flex-direction:column}#encspread{flex:1;overflow:hidden}#encspread img{height:52vh!important;object-fit:cover}
+#enc{background:rgba(20,16,10,.35);padding:8vh 6vw}
+#encbook{max-width:400px;height:74vh;border-right:14px solid #4a3319;border-radius:14px 4px 4px 14px;background:linear-gradient(-90deg,#6b4a26,#8a6238 4%,#e8dcc3 8%,#f7f0da 60%,#efe3c2)}
+#leaf{left:0;width:100%;transform-origin:right center;border-radius:14px 4px 4px 14px}
+#leaf.turn{transform:rotateY(178deg)}
+#leaf.turnBack{left:0;transform-origin:right center}
+#leaf.turnBack.go{transform:rotateY(178deg)}
+</style>
 </head>
 <body>
 <div id="wrap">
