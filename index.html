@@ -130,6 +130,12 @@ button:active{transform:scale(.98)}
 @keyframes lapozBal{0%{transform:rotateY(0)}50%{transform:rotateY(70deg) translateX(8px)}100%{transform:rotateY(0)}}
 #encspread.flipR{animation:lapozJobb .55s ease;transform-origin:left center}
 #encspread.flipL{animation:lapozBal .55s ease;transform-origin:right center}
+
+#encspread{position:relative;perspective:1600px}
+#leaf{position:absolute;top:0;bottom:0;left:50%;width:50%;transform-origin:left center;transform:rotateY(0deg);background:linear-gradient(90deg,rgba(120,90,50,.55),#f7f0da 18%,#efe3c2 70%,#d9c9a3);border-radius:0 8px 8px 0;box-shadow:-18px 0 28px rgba(0,0,0,.35);opacity:0;pointer-events:none;z-index:5;backface-visibility:hidden}
+#leaf.turn{opacity:1;transition:transform .9s cubic-bezier(.25,.7,.3,1);transform:rotateY(-178deg)}
+#leaf.turnBack{left:0;transform-origin:right center;transform:rotateY(0deg);background:linear-gradient(-90deg,rgba(120,90,50,.55),#f7f0da 18%,#efe3c2 70%,#d9c9a3);border-radius:8px 0 0 8px;box-shadow:18px 0 28px rgba(0,0,0,.35)}
+#leaf.turnBack.go{opacity:1;transition:transform .9s cubic-bezier(.25,.7,.3,1);transform:rotateY(178deg)}
 </style>
 </head>
 <body>
@@ -196,7 +202,7 @@ button:active{transform:scale(.98)}
 </div></div></div>
 <div id="msg"></div>
 </div>
-<div id="enc"><div id="encbook"><h2>📖 Állatok Enciklopédiája</h2><div id="encspread"></div><div class="encnav"><button id="encprev">⬅️ Előző oldal</button><button id="encnext">Következő oldal ➡️</button></div><button id="encback">⬅️ Vissza az asztalhoz</button></div></div><button id="skip">⏩ Ugrás az asztalhoz</button><script>
+<div id="enc"><div id="encbook"><h2>📖 Állatok Enciklopédiája</h2><div id="encspread"></div><div id="leaf"></div><div class="encnav"><button id="encprev">⬅️ Előző oldal</button><button id="encnext">Következő oldal ➡️</button></div><button id="encback">⬅️ Vissza az asztalhoz</button></div></div><button id="skip">⏩ Ugrás az asztalhoz</button><script>
 const msg=document.getElementById('msg');
 let t;
 function show(text){msg.textContent=text;msg.style.display='block';clearTimeout(t);t=setTimeout(()=>msg.style.display='none',2600);}
@@ -344,8 +350,8 @@ function encRender(){const a=encAnimals[encPage];
    else{wrong=true;inp.value=correct[inp.dataset.f];all[a[1]][inp.dataset.f]=correct[inp.dataset.f];}});
   localStorage.setItem('vadleso-enc',JSON.stringify(all));
   document.getElementById('encmsg').textContent=wrong?'Nem is így emlékszem rá. Ezt kijavítom.':'Így emlékszem rá, beírtam.';};}
-document.getElementById('encprev').onclick=e=>{e.stopPropagation();const sp=document.getElementById('encspread');sp.classList.remove('flipR','flipL');void sp.offsetWidth;sp.classList.add('flipL');setTimeout(()=>{encPage=(encPage+encAnimals.length-1)%encAnimals.length;encRender();},260);};
-document.getElementById('encnext').onclick=e=>{e.stopPropagation();const sp=document.getElementById('encspread');sp.classList.remove('flipR','flipL');void sp.offsetWidth;sp.classList.add('flipR');setTimeout(()=>{encPage=(encPage+1)%encAnimals.length;encRender();},260);};
+document.getElementById('encprev').onclick=e=>{e.stopPropagation();const leaf=document.getElementById('leaf');leaf.className='turnBack';void leaf.offsetWidth;leaf.classList.add('go');setTimeout(()=>{encPage=(encPage+encAnimals.length-1)%encAnimals.length;encRender();},450);setTimeout(()=>{leaf.className='';},950);};
+document.getElementById('encnext').onclick=e=>{e.stopPropagation();const leaf=document.getElementById('leaf');leaf.className='';void leaf.offsetWidth;leaf.classList.add('turn');setTimeout(()=>{encPage=(encPage+1)%encAnimals.length;encRender();},450);setTimeout(()=>{leaf.className='';},950);};
 encRender();
 
 document.getElementById('encback').onclick=e=>{e.stopPropagation();document.getElementById('enc').classList.remove('on');};
