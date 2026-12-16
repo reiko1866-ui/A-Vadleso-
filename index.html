@@ -230,7 +230,7 @@ button:active{transform:scale(.98)}
 </div></div></div>
 <div id="msg"></div>
 </div>
-<div id="enc"><div id="pickbook"></div><div id="encbook"><h2>Állatok Enciklopédiája</h2><div id="encspread"></div><div id="leaf"></div><div class="encnav"><button id="encprev">⬅️ Előző oldal</button><button id="encnext">Következő oldal ➡️</button></div><button id="encback">⬅️ Vissza az asztalhoz</button></div></div><button id="skip">⏩ Ugrás az asztalhoz</button><script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.min.js"></script><script>
+<div id="enc"><div id="pickbook"></div><div id="encbook"><h2>Állatok Enciklopédiája</h2><div id="encspread"></div><div id="leaf"></div><button id="encback">⬅️ Vissza az asztalhoz</button></div></div><button id="skip">⏩ Ugrás az asztalhoz</button><script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.min.js"></script><script>
 const msg=document.getElementById('msg');
 let t;
 function show(text){msg.textContent=text;msg.style.display='block';clearTimeout(t);t=setTimeout(()=>msg.style.display='none',2600);}
@@ -396,9 +396,9 @@ encEl.addEventListener('pointerup',e=>{if(dragX===null)return;const dx=e.clientX
 let pageFlip=null;
 function buildFlip(){
  const imgs=['roka','elefant','panda','boleny','anakonda','kenguru'];
- let html='<div class="page" style="background:linear-gradient(135deg,#5a3d1e,#8a6238 60%,#6b4a26);color:#f4ecd6;text-align:center"><h2 style="margin-top:38%">Állatok<br>Enciklopédiája</h2><p><i>Nyisd ki a könyvet</i></p></div>';
+ let html='<div class="page" style="background:linear-gradient(135deg,#5a3d1e,#8a6238 60%,#6b4a26);color:#f4ecd6;text-align:center"><h2 style="margin-top:38%">Állatok<br>Enciklopédiája</h2></div>';
  encAnimals.forEach((a,i)=>{
-  html+='<div class="page"><h3>'+a[1]+'</h3><img src="assets/allat/'+imgs[i]+'.jpg?v=3"><p style="text-align:center"><i>Lapozz egyet a leírásához</i></p></div>';
+  html+='<div class="page"><h3>'+a[1]+'</h3><img src="assets/allat/'+imgs[i]+'.jpg?v=3"></div>';
   const saved=JSON.parse(localStorage.getItem('vadleso-enc')||'{}')[a[1]]||{};
   const f=(label,field)=>'<p>'+label+': <input data-a="'+a[1]+'" data-f="'+field+'" placeholder="......." value="'+(saved[field]||'')+'"></p>';
   html+='<div class="page"><h3>'+a[1]+' — leírás</h3>'+f('🏠 Élőhely','habitat')+f('🍽️ Táplálkozás','food')+f('🌍 Honnan származik','origin')+f('🕐 Mikor aktív','active')+'<p class="encmsg"></p><button class="encsave">✍️ Beírom a könyvbe</button></div>';
