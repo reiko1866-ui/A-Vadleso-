@@ -561,6 +561,7 @@ function invPhoto(){
   const savedAnimals=JSON.parse(localStorage.getItem('vadleso-photographed')||'[]');
   savedAnimals.push({name:invAnimal[0],key:key,sex:invSex,continent:invCont,date:new Date().toISOString()});
   localStorage.setItem('vadleso-photographed',JSON.stringify(savedAnimals));
+  if(savedAnimals.length===15)setTimeout(()=>alert('15 állatot mentettél meg! A híred elterjedt — magánemberek jelentkeznek támogatóként az O.R.T.-nél.'),500);
   setTimeout(()=>{document.getElementById('invest').style.display='none';
    curCont=[invCont,50,50];fillKnow();document.getElementById('know').classList.add('on');},3200);};}
 document.addEventListener('contextmenu',e=>e.preventDefault());
