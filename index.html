@@ -120,7 +120,17 @@ button:active{transform:scale(.98)}
 #encspread{display:flex;gap:18px}.encpage{flex:1}.encpage.left{text-align:center;border-right:1px solid #c9b183;padding-right:14px}
 .encpage .big{font-size:84px;line-height:1.2}.encpage h3{font-size:22px;margin:8px 0 4px}.encpage p{font-size:15px;margin:8px 0;text-align:left}
 .encnav{display:flex;justify-content:space-between;margin-top:14px}.encnav button{border:1px solid #8a6d3b;border-radius:999px;padding:9px 18px;font-family:Georgia,serif;font-size:15px;background:#efe3c2;color:#3d2c1c}
-.encpage input{width:58%;border:none;border-bottom:2px dotted #8a6d3b;background:transparent;font-family:Georgia,serif;font-size:15px;color:#3d2c1c;padding:2px}.encpage input:focus{outline:none;border-bottom-color:#3d2c1c}#encmsg{font-style:italic;min-height:20px}</style>
+.encpage input{width:58%;border:none;border-bottom:2px dotted #8a6d3b;background:transparent;font-family:Georgia,serif;font-size:15px;color:#3d2c1c;padding:2px}.encpage input:focus{outline:none;border-bottom-color:#3d2c1c}#encmsg{font-style:italic;min-height:20px}
+#enc{background:rgba(20,16,10,.92)}
+#encbook{background:linear-gradient(90deg,#6b4a26,#8a6238 3%,#e8dcc3 6%,#f7f0da 48%,#cbb384 50%,#f7f0da 52%,#e8dcc3 94%,#8a6238 97%,#6b4a26);border:3px solid #4a3319;border-radius:8px 18px 18px 8px;box-shadow:0 20px 44px rgba(0,0,0,.65),inset 0 0 40px rgba(138,109,59,.35)}
+#encspread{perspective:1200px;min-height:320px}
+.encpage{background:radial-gradient(ellipse at center,rgba(255,252,240,.6),rgba(232,220,195,.25));border-radius:4px;padding:10px}
+.encpage.left{border-right:2px solid rgba(138,109,59,.5)}
+@keyframes lapozJobb{0%{transform:rotateY(0)}50%{transform:rotateY(-70deg) translateX(-8px)}100%{transform:rotateY(0)}}
+@keyframes lapozBal{0%{transform:rotateY(0)}50%{transform:rotateY(70deg) translateX(8px)}100%{transform:rotateY(0)}}
+#encspread.flipR{animation:lapozJobb .55s ease;transform-origin:left center}
+#encspread.flipL{animation:lapozBal .55s ease;transform-origin:right center}
+</style>
 </head>
 <body>
 <div id="wrap">
@@ -334,8 +344,8 @@ function encRender(){const a=encAnimals[encPage];
    else{wrong=true;inp.value=correct[inp.dataset.f];all[a[1]][inp.dataset.f]=correct[inp.dataset.f];}});
   localStorage.setItem('vadleso-enc',JSON.stringify(all));
   document.getElementById('encmsg').textContent=wrong?'Nem is így emlékszem rá. Ezt kijavítom.':'Így emlékszem rá, beírtam.';};}
-document.getElementById('encprev').onclick=e=>{e.stopPropagation();encPage=(encPage+encAnimals.length-1)%encAnimals.length;encRender();};
-document.getElementById('encnext').onclick=e=>{e.stopPropagation();encPage=(encPage+1)%encAnimals.length;encRender();};
+document.getElementById('encprev').onclick=e=>{e.stopPropagation();const sp=document.getElementById('encspread');sp.classList.remove('flipR','flipL');void sp.offsetWidth;sp.classList.add('flipL');setTimeout(()=>{encPage=(encPage+encAnimals.length-1)%encAnimals.length;encRender();},260);};
+document.getElementById('encnext').onclick=e=>{e.stopPropagation();const sp=document.getElementById('encspread');sp.classList.remove('flipR','flipL');void sp.offsetWidth;sp.classList.add('flipR');setTimeout(()=>{encPage=(encPage+1)%encAnimals.length;encRender();},260);};
 encRender();
 
 document.getElementById('encback').onclick=e=>{e.stopPropagation();document.getElementById('enc').classList.remove('on');};
