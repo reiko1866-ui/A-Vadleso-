@@ -139,6 +139,10 @@ button:active{transform:scale(.98)}
 
 #encspread{touch-action:pan-y}
 #leaf{background:linear-gradient(100deg,rgba(90,65,35,.65) 0%,#f7f0da 22%,#fffdf4 45%,#e8dcc3 75%,#c9b183 100%);box-shadow:-24px 6px 34px rgba(0,0,0,.45)}
+
+#encbook{transform:perspective(1400px) rotateX(4deg);transition:transform .8s ease}
+#leaf{transition:transform 1.15s cubic-bezier(.3,.65,.25,1)}
+#leaf.turn{transition:transform 1.15s cubic-bezier(.3,.65,.25,1)}
 </style>
 </head>
 <body>
@@ -356,8 +360,8 @@ function encRender(){const ai=Math.floor(encPage/2),a=encAnimals[ai];
    inp.value=correct[inp.dataset.f];all[a[1]][inp.dataset.f]=correct[inp.dataset.f];});
   localStorage.setItem('vadleso-enc',JSON.stringify(all));
   document.getElementById('encmsg').textContent=wrong?'Nem is így emlékszem rá. Ezt kijavítom.':'Így emlékszem rá, beírtam.';};}
-document.getElementById('encprev').onclick=e=>{e.stopPropagation();const leaf=document.getElementById('leaf');leaf.className='turnBack';void leaf.offsetWidth;leaf.classList.add('go');setTimeout(()=>{encPage=(encPage+encAnimals.length*2-1)%(encAnimals.length*2);encRender();},450);setTimeout(()=>{leaf.className='';},950);};
-document.getElementById('encnext').onclick=e=>{e.stopPropagation();const leaf=document.getElementById('leaf');leaf.className='';void leaf.offsetWidth;leaf.classList.add('turn');setTimeout(()=>{encPage=(encPage+1)%(encAnimals.length*2);encRender();},450);setTimeout(()=>{leaf.className='';},950);};
+document.getElementById('encprev').onclick=e=>{e.stopPropagation();const leaf=document.getElementById('leaf');leaf.className='turnBack';void leaf.offsetWidth;leaf.classList.add('go');setTimeout(()=>{encPage=(encPage+encAnimals.length*2-1)%(encAnimals.length*2);encRender();},580);setTimeout(()=>{leaf.className='';},1200);};
+document.getElementById('encnext').onclick=e=>{e.stopPropagation();const leaf=document.getElementById('leaf');leaf.className='';void leaf.offsetWidth;leaf.classList.add('turn');setTimeout(()=>{encPage=(encPage+1)%(encAnimals.length*2);encRender();},580);setTimeout(()=>{leaf.className='';},1200);};
 encRender();
 
 document.getElementById('encback').onclick=e=>{e.stopPropagation();document.getElementById('enc').classList.remove('on');};
