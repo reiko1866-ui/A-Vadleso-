@@ -473,7 +473,7 @@ function invRender(){
  const b=document.getElementById('invbody');const a=invAnimal;
  const crumbs=[
   '<p><b>Hír érkezett az O.R.T.-től:</b> '+invCont+' területén mozgást észleltek. Egy faj még él — de nem tudjuk, melyik.</p>',
-  '<p><b>Homályos felvétel:</b></p><img src="assets/'+({'Afrika':'homályos-afrika.jpg','Dél-Amerika':'homályos-delamerika.jpg'}[invCont]||'homályos.jpg')+'" style="width:100%;border-radius:10px;filter:blur(1px)"><p>A kamera csak egy árnyékot rögzített hajnalban. Valami mozog ott kint...</p>',
+  '<p><b>Homályos felvétel:</b></p><img src="assets/'+({'Afrika':'homályos-afrika.jpg','Dél-Amerika':'homályos-delamerika.jpg','Ázsia':'homályos-azsia.jpg'}[invCont]||'homályos.jpg')+'" style="width:100%;border-radius:10px;filter:blur(1px)"><p>A kamera csak egy árnyékot rögzített hajnalban. Valami mozog ott kint...</p>',
   '<p><b>Nyomok a földön:</b></p><img src="assets/'+({'Afrika':'labnyom-afrika.jpg','Dél-Amerika':'labnyom-delamerika.jpg'}[invCont]||'labnyom.jpg')+'" style="width:100%;border-radius:10px"><p>Friss lábnyomok vezetnek a sűrű felé. Melyik állat nyoma lehet?</p>',
   (invAnimal[0].includes('anakond')||invAnimal[0].includes('zsiráf')||invAnimal[0].includes('lajhár')?'<p><b>Hangfelvétel:</b> figyelj csak... szinte semmit nem hallani. Ez is nyom: ez az állat csendben mozog.</p>':'<p><b>Hangfelvétel:</b> éjszaka különös hangot rögzített a mikrofon.</p><p style="text-align:center"><button id="invsound" class="ans">▶️ Lejátszom a felvételt</button></p><p>A nyom egyre frissebb.</p>'),
   '<p><b>Utolsó morzsa:</b> a drón messziről látta. '+invStory+' Rakd össze a képet a szilánkokból!</p><div id="lenspuzzle" style="position:relative;height:300px;border-radius:50%;overflow:hidden;border:6px solid #333;background:#111"></div><p id="invmsg2"></p>'];
@@ -505,7 +505,7 @@ function invExtras(){
   o.connect(g).connect(ctx.destination);o.start();o.stop(ctx.currentTime+1.5);}catch(err){}};
  const lp=document.getElementById('lenspuzzle');
  if(lp){const shapes=['polygon(0 0,55% 0,40% 55%,0 45%)','polygon(55% 0,100% 0,100% 50%,40% 55%)','polygon(0 45%,40% 55%,55% 100%,0 100%)','polygon(40% 55%,100% 50%,100% 100%,55% 100%)'];
-  const img={'Afrika':'assets/homályos-afrika.jpg','Dél-Amerika':'assets/homályos-delamerika.jpg'}[invCont]||'assets/homályos.jpg';
+  const img={'Afrika':'assets/homályos-afrika.jpg','Dél-Amerika':'assets/homályos-delamerika.jpg','Ázsia':'assets/homályos-azsia.jpg'}[invCont]||'assets/homályos.jpg';
   let placed=0;
   shapes.forEach((sh,i)=>{const d=document.createElement('div');
    const off=[[-46,-30],[46,-34],[-42,38],[48,34]][i];
@@ -526,7 +526,7 @@ let invSex=null;
 function invPhoto(){
  const b=document.getElementById('invbody');
  invSex=Math.random()<0.5?'hím':'nőstény';
- const img={'Afrika':'assets/homályos-afrika.jpg','Dél-Amerika':'assets/homályos-delamerika.jpg'}[invCont]||'assets/homályos.jpg';
+ const img={'Afrika':'assets/homályos-afrika.jpg','Dél-Amerika':'assets/homályos-delamerika.jpg','Ázsia':'assets/homályos-azsia.jpg'}[invCont]||'assets/homályos.jpg';
  b.innerHTML='<p><b>Ott van!</b> A drón képe összeállt — most fényképezd le, mielőtt elmozdul!</p>'+
  '<div style="position:relative;overflow:hidden;border-radius:12px"><img id="invvid" src="'+img+'" style="width:100%;display:block;animation:invpan 7s ease-in-out infinite alternate">'+
  '<div style="position:absolute;inset:18% 28%;border:3px dashed rgba(255,255,255,.85);border-radius:12px"></div></div>'+
