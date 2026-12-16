@@ -115,7 +115,7 @@ button:active{transform:scale(.98)}
 #flyq.on{display:flex}
 #flypaper{background:#f4ecd6;border:1px solid #d5aa59;border-radius:8px;padding:20px;max-width:420px;width:100%;color:#3d2c1c;font-size:16px;text-align:center}
 #flypaper .fans{display:block;width:100%;margin:8px 0;border:1px solid #d5aa59;border-radius:999px;padding:11px;font-family:Georgia,serif;font-size:16px;background:#e8dcc3;color:#3d2c1c}
-#enc{position:absolute;inset:0;display:none;background:rgba(20,16,10,.88);z-index:18;padding:16px;overflow:auto}#enc.on{display:block}#encbook{background:#f4ecd6;border:2px solid #d5aa59;border-radius:10px;padding:20px;max-width:480px;margin:0 auto;color:#3d2c1c}#encbook h2{text-align:center;margin:4px 0 14px}.encard{border:1px solid #d5aa59;border-radius:8px;padding:12px;margin:10px 0;background:#efe3c2}.encard b{font-size:18px}.encard p{margin:4px 0;font-size:15px}#encback{display:block;margin:14px auto 4px;border:1px solid #d5aa59;border-radius:999px;padding:11px 26px;font-family:Georgia,serif;font-size:16px;background:#e8dcc3;color:#3d2c1c}</style>
+#enc{position:absolute;inset:0;display:none;background:rgba(20,16,10,.88);z-index:18;padding:16px;overflow:auto}#enc.on{display:block}#encbook{background:#f4ecd6;border:2px solid #d5aa59;border-radius:10px;padding:20px;max-width:480px;margin:0 auto;color:#3d2c1c}#encbook h2{text-align:center;margin:4px 0 14px}.encard{border:1px solid #d5aa59;border-radius:8px;padding:12px;margin:10px 0;background:#efe3c2}.encard b{font-size:18px}.encard p{margin:4px 0;font-size:15px}#encback{display:block;margin:14px auto 4px;border:1px solid #d5aa59;border-radius:999px;padding:11px 26px;font-family:Georgia,serif;font-size:16px;background:#e8dcc3;color:#3d2c1c}#skip{position:absolute;right:14px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:30;border:1px solid #d5aa59;border-radius:999px;padding:10px 18px;font-family:Georgia,serif;font-size:15px;background:rgba(244,236,214,.94);color:#3d2c1c;display:none}#skip.on{display:block}</style>
 </head>
 <body>
 <div id="wrap">
@@ -181,7 +181,7 @@ button:active{transform:scale(.98)}
 </div></div></div>
 <div id="msg"></div>
 </div>
-<div id="enc"><div id="encbook"><h2>📖 Állatok Enciklopédiája</h2><div id="enclist"></div><button id="encback">⬅️ Vissza az asztalhoz</button></div></div><script>
+<div id="enc"><div id="encbook"><h2>📖 Állatok Enciklopédiája</h2><div id="enclist"></div><button id="encback">⬅️ Vissza az asztalhoz</button></div></div><button id="skip">⏩ Ugrás az asztalhoz</button><script>
 const msg=document.getElementById('msg');
 let t;
 function show(text){msg.textContent=text;msg.style.display='block';clearTimeout(t);t=setTimeout(()=>msg.style.display='none',2600);}
@@ -198,12 +198,21 @@ document.getElementById('wrap').onclick=()=>{
    setTimeout(()=>{document.getElementById('avadleso').classList.add('on');},10200);
    setTimeout(()=>{document.getElementById('dron').classList.add('on');step=99;},12200);}}
 };
+
+const skipBtn=document.getElementById('skip');
+function toDesk(){step=99;document.getElementById('bg').style.display='none';document.getElementById('shade').style.display='none';
+ document.getElementById('intro').classList.remove('on');scenesEl.classList.remove('on');
+ document.getElementById('dron').classList.remove('on');document.getElementById('belepes').classList.remove('on');
+ document.getElementById('menu').classList.add('on');skipBtn.classList.remove('on');
+ localStorage.setItem('vadleso-stage','desk');}
+skipBtn.onclick=e=>{e.stopPropagation();toDesk();};
+if(localStorage.getItem('vadleso-stage')==='desk')skipBtn.classList.add('on');
 document.querySelectorAll('.row button').forEach(b=>b.onclick=()=>show(b.dataset.m));
 let arrived=false;const dv=document.getElementById('dv');
 dv.addEventListener('ended',()=>{arrived=true;});
 document.getElementById('dplay').onclick=e=>{e.stopPropagation();e.currentTarget.style.display='none';dv.classList.add('on');dv.load();dv.play().catch(()=>{});};
 const bv=document.getElementById('bv');
-bv.addEventListener('ended',()=>{document.getElementById('menu').classList.add('on');
+bv.addEventListener('ended',()=>{localStorage.setItem('vadleso-stage','desk');document.getElementById('menu').classList.add('on');
  });
 document.getElementById('handle').onclick=e=>{e.stopPropagation();
  document.getElementById('belepes').classList.add('on');bv.play().catch(()=>{});};
