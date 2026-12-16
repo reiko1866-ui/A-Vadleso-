@@ -494,7 +494,7 @@ function startInvest(){
   missions.map((m,i)=>'<p><button class="ans ortmission" data-i="'+i+'">'+(i+1)+'. küldetés — '+m.c+'<br><small>'+(m.pair?'Párkeresés: a '+m.pair.name.replace(/t$/,'')+' '+(m.pair.need==='hím'?'hímjét':'nőstényét')+' keresd!':ortMissions[i%ortMissions.length])+'</small></button></p>').join('');
  document.querySelectorAll('.ortmission').forEach(btn=>btn.onclick=e=>{e.stopPropagation();
   const m=missions[+btn.dataset.i];curMission=m;pairTarget=m.pair||null;if(m.pair){invAnimal=[m.pair.name,'',[]];}invCont=m.c;invAnimal=m.a;curAnimal=invAnimal;invStep=0;
-  invStory=invStories[Math.floor(Math.random()*invStories.length)];invRender();});}
+  invStory=invStories[Math.floor(Math.random()*invStories.length)];buildHabitatBase();});}
 function invRender(){
  const b=document.getElementById('invbody');const a=invAnimal;
  const crumbs=[
@@ -726,6 +726,20 @@ function searchAnimal(tired){
    setTimeout(()=>invPhoto(),1600);}
   else{document.getElementById('searchmsg').innerHTML='Ma nem találtad meg. Éjszakára kint maradsz... '+(packed.includes('csoki')?'A csoki jól jön vacsorára.':'Éhesen alszol el.')+'<p><button class="ans" id="nextday">🌅 Másnap újra keresem</button></p>';
    document.getElementById('nextday').onclick=e=>{e.stopPropagation();searchAnimal(false);};}},2200);}
+
+const habitatBase={'Afrika':'Szavanna akácfákkal és itatóval','Dél-Amerika':'Esőerdei folyópart',
+'Ázsia':'Bambuszerdő és hegyoldal','Európa':'Erdőszél mezővel','Észak-Amerika':'Erdő folyóparttal',
+'Ausztrália':'Nyílt füves puszta'};
+function buildHabitatBase(){
+ const opts=[habitatBase[invCont],'Havas hegycsúcs','Sivatag homokdűnékkel'].sort(()=>Math.random()-.5);
+ document.getElementById('invbody').innerHTML='<p><b>Élőhely-építés a helyszínből</b></p><p>A helyszín: '+invCont+'. Még nem tudjuk, melyik állat az, de a helyszínből kiindulva megépítjük az élőhely alapját a rezervátumban. Milyen legyen?</p>'+
+  opts.map(o=>'<p><button class="ans habans" data-o="'+o+'">'+o+'</button></p>').join('')+'<p id="habmsg"></p>';
+ document.querySelectorAll('.habans').forEach(btn=>btn.onclick=e=>{e.stopPropagation();
+  if(btn.dataset.o===habitatBase[invCont]){btn.classList.add('good');
+   document.getElementById('habmsg').innerHTML='Az élőhely alapja elkészült: '+btn.dataset.o+'. <button class="ans" id="habgo">Rácsatlakozunk a vadkamerákra ➡️</button>';
+   document.getElementById('habgo').onclick=ev=>{ev.stopPropagation();invRender();};}
+  else{btn.classList.add('bad');
+   document.getElementById('habmsg').textContent='Hm... a helyszín nem ilyen. Gondold át újra!';}});}
 document.addEventListener('contextmenu',e=>e.preventDefault());
 </script>
 </body>
