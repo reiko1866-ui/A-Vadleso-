@@ -230,7 +230,7 @@ button:active{transform:scale(.98)}
 </div></div></div>
 <div id="msg"></div>
 </div>
-<div id="enc"><div id="pickbook"></div><div id="encbook"><h2>Állatok Enciklopédiája</h2><div id="encspread"></div><div id="leaf"></div><button id="encback">⬅️ Vissza az asztalhoz</button></div></div><button id="skip">⏩ Ugrás az asztalhoz</button><script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.min.js"></script><script>
+<div id="enc"><div id="pickbook"></div><div id="encbook"><h2>Állatok Enciklopédiája</h2><div id="encspread"></div><div id="leaf"></div><button id="encback" style="position:absolute;top:12px;right:12px;z-index:30;border-radius:999px;padding:6px 12px">✕</button></div></div><button id="skip">⏩ Ugrás az asztalhoz</button><script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.min.js"></script><script>
 const msg=document.getElementById('msg');
 let t;
 function show(text){msg.textContent=text;msg.style.display='block';clearTimeout(t);t=setTimeout(()=>msg.style.display='none',2600);}
@@ -422,6 +422,9 @@ function buildFlip(){
 document.getElementById('pickbook').onclick=e=>{e.stopPropagation();
  document.getElementById('pickbook').style.display='none';document.getElementById('enc').style.backgroundImage="url('assets/asztal-konyv-nelkul.jpg')";
  document.getElementById('encbook').classList.add('open');};
+
+document.getElementById('enc').addEventListener('pointerdown',e=>{
+ if(e.target.id==='enc'){document.getElementById('encback').click();}});
 document.addEventListener('contextmenu',e=>e.preventDefault());
 </script>
 </body>
