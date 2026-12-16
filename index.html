@@ -136,6 +136,9 @@ button:active{transform:scale(.98)}
 #leaf.turn{opacity:1;transition:transform .9s cubic-bezier(.25,.7,.3,1);transform:rotateY(-178deg)}
 #leaf.turnBack{left:0;transform-origin:right center;transform:rotateY(0deg);background:linear-gradient(-90deg,rgba(120,90,50,.55),#f7f0da 18%,#efe3c2 70%,#d9c9a3);border-radius:8px 0 0 8px;box-shadow:18px 0 28px rgba(0,0,0,.35)}
 #leaf.turnBack.go{opacity:1;transition:transform .9s cubic-bezier(.25,.7,.3,1);transform:rotateY(178deg)}
+
+#encspread{touch-action:pan-y}
+#leaf{background:linear-gradient(100deg,rgba(90,65,35,.65) 0%,#f7f0da 22%,#fffdf4 45%,#e8dcc3 75%,#c9b183 100%);box-shadow:-24px 6px 34px rgba(0,0,0,.45)}
 </style>
 </head>
 <body>
@@ -358,6 +361,12 @@ document.getElementById('encnext').onclick=e=>{e.stopPropagation();const leaf=do
 encRender();
 
 document.getElementById('encback').onclick=e=>{e.stopPropagation();document.getElementById('enc').classList.remove('on');};
+
+let dragX=null;const encEl=document.getElementById('encbook');
+encEl.addEventListener('pointerdown',e=>{dragX=e.clientX;});
+encEl.addEventListener('pointerup',e=>{if(dragX===null)return;const dx=e.clientX-dragX;dragX=null;
+ if(dx<-50)document.getElementById('encnext').click();
+ else if(dx>50)document.getElementById('encprev').click();});
 document.addEventListener('contextmenu',e=>e.preventDefault());
 </script>
 </body>
