@@ -455,15 +455,15 @@ function invRender(){
  const b=document.getElementById('invbody');const a=invAnimal;
  const crumbs=[
   '<p>📰 <b>Hír érkezett az O.R.T.-től:</b> '+invCont+' területén mozgást észleltek. Egy faj még él — de nem tudjuk, melyik.</p>',
-  '<p>📷 <b>Homályos felvétel:</b> a kamera csak egy árnyékot rögzített hajnalban. Valami mozog ott kint...</p>',
-  '<p>🐾 <b>Nyomok a földön:</b> friss lábnyomok vezetnek a sűrű felé. Melyik állat nyoma lehet?</p>',
-  '<p>🔊 <b>Hangfelvétel:</b> éjszaka különös hangot rögzített a mikrofon. A nyom egyre frissebb.</p>',
-  '<p>🎥 <b>Utolsó morzsa:</b> a drón messziről látta. Most már összeáll a kép...</p>'];
+  '<p>📷 <b>Homályos felvétel:</b></p><img src="assets/homályos.jpg" style="width:100%;border-radius:10px;filter:blur(1px)"><p>A kamera csak egy árnyékot rögzített hajnalban. Valami mozog ott kint...</p>',
+  '<p>🐾 <b>Nyomok a földön:</b></p><img src="assets/labnyom.jpg" style="width:100%;border-radius:10px"><p>Friss lábnyomok vezetnek a sűrű felé. Melyik állat nyoma lehet?</p>',
+  '<p>🔊 <b>Hangfelvétel:</b> éjszaka különös hangot rögzített a mikrofon.</p><p style="text-align:center"><button id="invsound" class="ans">▶️ Lejátszom a felvételt</button></p><p>A nyom egyre frissebb.</p>',
+  '<p>🎥 <b>Utolsó morzsa:</b> a drón messziről látta, de a kamerája meghibásodott — az objektív összetört. Rakd össze a képet a szilánkokból!</p><div id="lenspuzzle" style="position:relative;height:300px;border-radius:50%;overflow:hidden;border:6px solid #333;background:#111"></div><p id="invmsg2"></p>'];
  if(invStep<5){
   let h=crumbs[invStep];
   if(invStep===2){h+='<p><button class="ans invans">Emlős nyoma</button><button class="ans invans">Madár nyoma</button><button class="ans invans">Hal nyoma</button></p><p id="invmsg"></p>';}
-  else h+='<p style="text-align:center"><button id="invnext" class="ans">Tovább a nyom után ➡️</button></p>';
-  b.innerHTML=h;
+  else if(invStep<4)h+='<p style="text-align:center"><button id="invnext" class="ans">Tovább a nyom után ➡️</button></p>';
+  b.innerHTML=h;invExtras();
   const nx=document.getElementById('invnext');if(nx)nx.onclick=e=>{e.stopPropagation();invStep++;invRender();};
   document.querySelectorAll('.invans').forEach(btn=>btn.onclick=e=>{e.stopPropagation();
    if(btn.textContent.includes('Emlős')){btn.classList.add('good');document.getElementById('invmsg').textContent='Helyes! Emlősre utal a nyom.';
@@ -477,6 +477,26 @@ function invRender(){
 }
 document.getElementById('invest').addEventListener('pointerdown',e=>{
  if(e.target.id==='invest')document.getElementById('invest').style.display='none';});
+
+function invExtras(){
+ const snd=document.getElementById('invsound');
+ if(snd)snd.onclick=e=>{e.stopPropagation();try{
+  const ctx=new (window.AudioContext||window.webkitAudioContext)();
+  const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';
+  o.frequency.setValueAtTime(180,ctx.currentTime);
+  o.frequency.exponentialRampToValueAtTime(90,ctx.currentTime+1.2);
+  g.gain.setValueAtTime(.25,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+1.4);
+  o.connect(g).connect(ctx.destination);o.start();o.stop(ctx.currentTime+1.5);}catch(err){}};
+ const lp=document.getElementById('lenspuzzle');
+ if(lp){const shapes=['polygon(0 0,55% 0,40% 55%,0 45%)','polygon(55% 0,100% 0,100% 50%,40% 55%)','polygon(0 45%,40% 55%,55% 100%,0 100%)','polygon(40% 55%,100% 50%,100% 100%,55% 100%)'];
+  let placed=0;
+  shapes.forEach((sh,i)=>{const d=document.createElement('div');
+   d.style.cssText='position:absolute;inset:0;background:url(assets/homályos.jpg) center/cover;clip-path:'+sh+';opacity:.25;cursor:pointer;transition:opacity .5s';
+   d.onclick=e=>{e.stopPropagation();if(d.dataset.done)return;d.dataset.done=1;d.style.opacity=1;placed++;
+    if(placed>=4){document.getElementById('invmsg2').textContent='Összeállt a kép a szilánkokból!';
+     setTimeout(()=>{invStep++;invRender();},1200);}};
+   lp.appendChild(d);});}
+}
 document.addEventListener('contextmenu',e=>e.preventDefault());
 </script>
 </body>
