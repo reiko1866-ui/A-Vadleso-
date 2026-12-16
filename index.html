@@ -349,10 +349,8 @@ function fillKnow(){const cont=curCont?curCont[0]:'Európa';const a=(invAnimal&&
   if(b.classList.contains('good')||b.classList.contains('bad'))return;
   if(b.dataset.ok){b.classList.add('good');good++;}else b.classList.add('bad');
   document.getElementById('knowmsg').textContent=good>=3?'Ügyes! A kör szűkült — itt érdemes keresni. '+a[1]:'Jó nyomon jársz...';
-  if(good>=3){document.getElementById('knowmsg').innerHTML='Eleget tudunk. Az élőhely elkészült, indulunk az országba... <button class="ans" id="travelgo">Utazás és fényképezés 20 méterről 📸</button>';
-   document.getElementById('travelgo').onclick=ev=>{ev.stopPropagation();
-    document.getElementById('know').classList.remove('on');
-    document.getElementById('invest').style.display='block';invPhoto();};}});}
+  if(good>=3){document.getElementById('knowmsg').innerHTML='Eleget tudunk. Az élőhely elkészült, indulunk az országba... <button class="ans" id="travelgo">Országválasztás és utazás ➡️</button>';
+   document.getElementById('travelgo').onclick=ev=>{ev.stopPropagation();countryChoice();};}});}
 const bvid=document.getElementById('bvid');let bstep=0;
 document.getElementById('buildgo').onclick=e=>{e.stopPropagation();document.getElementById('know').classList.remove('on');
  document.getElementById('build').classList.add('on');bstep=0;bvid.currentTime=0;bvid.play().catch(()=>{});};
@@ -644,6 +642,67 @@ function openNotebook(){
     invCont=curMission.c;invAnimal=curMission.a;curAnimal=invAnimal;invStep=0;
     invStory=invStories[Math.floor(Math.random()*invStories.length)];invRender();};}
   else btn.classList.add('bad');});}
+
+const countries={'Afrika':['Kenya','Izland','Japán'],'Dél-Amerika':['Brazília','Norvégia','Mongólia'],
+'Ázsia':['Kína','Kanada','Spanyolország'],'Európa':['Magyarország','Ausztrália','Mexikó'],
+'Észak-Amerika':['Kanada','India','Olaszország'],'Ausztrália':['Ausztrália','Finnország','Chile']};
+const hints=['Még egy kicsit arrébb...','Úgy gondolod, itt él...???','Hm... Lehet, akkor én tudom rosszul??'];
+function countryChoice(){
+ document.getElementById('know').classList.remove('on');
+ document.getElementById('invest').style.display='block';
+ const opts=countries[invCont].slice().sort(()=>Math.random()-.5);
+ document.getElementById('invbody').innerHTML='<p><b>Melyik országba utazunk?</b> A nyomok '+invCont+' területére vezetnek.</p>'+
+  opts.map(o=>'<p><button class="ans countryans" data-o="'+o+'">'+o+'</button></p>').join('')+'<p id="countrymsg"></p>';
+ document.querySelectorAll('.countryans').forEach(btn=>btn.onclick=e=>{e.stopPropagation();
+  if(btn.dataset.o===countries[invCont][0]){btn.classList.add('good');
+   document.getElementById('countrymsg').textContent='Helyes! Indulunk '+btn.dataset.o+' felé...';
+   setTimeout(travel,1200);}
+  else{btn.classList.add('bad');
+   document.getElementById('countrymsg').textContent=hints[Math.floor(Math.random()*hints.length)];}});}
+function travel(){
+ const b=document.getElementById('invbody');
+ b.innerHTML='<p><b>Utazás...</b></p><div style="height:18px;border:2px solid #8a6d3b;border-radius:999px;overflow:hidden"><div id="travelbar" style="height:100%;width:0;background:linear-gradient(90deg,#8a6238,#d5aa59);transition:width .4s"></div></div><p id="travelmsg">Felszállás...</p>';
+ const steps=['Felszállás...','Úton vagyunk, alattunk a táj változik...','Közeledünk a helyszínhez...','Leszállás. Itt vagyunk!'];
+ let i=0;const iv=setInterval(()=>{i++;
+  document.getElementById('travelbar').style.width=(i*25)+'%';
+  document.getElementById('travelmsg').textContent=steps[Math.min(i-1,3)];
+  if(i>=4){clearInterval(iv);setTimeout(arrival,900);}},1100);}
+
+const gearItems=[['terkep','🗺️ Térkép','Nélküle nem tudod, hova kell menni'],
+['kamera','📷 O.R.T. speciális kamera','Klónozás 20 méterről'],
+['tajolo','🧭 Iránytű','Égtájak, tájékozódás'],
+['elem','🔦 Zseblámpa','Éjszakai kereséshez'],
+['viz','💧 Kulacs','Hosszú útra'],
+['elemozsia','🥪 Elemózsia','Ha messze van a helyszín']];
+function openBackpack(){
+ document.getElementById('invest').style.display='block';
+ const packed=JSON.parse(localStorage.getItem('vadleso-backpack')||'[]');
+ document.getElementById('invbody').innerHTML='<p><b>Felszerelés — pakold össze a hátizsákot!</b></p>'+
+  gearItems.map(g=>'<p><button class="ans gearbtn" data-id="'+g[0]+'">'+(packed.includes(g[0])?'✅ ':'⬜ ')+g[1]+'<br><small>'+g[2]+'</small></button></p>').join('')+
+  '';
+ document.querySelectorAll('.gearbtn').forEach(btn=>btn.onclick=e=>{e.stopPropagation();
+  let p=JSON.parse(localStorage.getItem('vadleso-backpack')||'[]');
+  if(p.includes(btn.dataset.id))p=p.filter(x=>x!==btn.dataset.id);else p.push(btn.dataset.id);
+  localStorage.setItem('vadleso-backpack',JSON.stringify(p));openBackpack();});}
+
+function arrival(){
+ const packed=JSON.parse(localStorage.getItem('vadleso-backpack')||'[]');
+ const hasMap=packed.includes('terkep');
+ document.getElementById('invbody').innerHTML='<p><b>Leszálltunk.</b> Ez '+countries[invCont][0]+' reptere.</p>'+
+  (hasMap?'<p>A térképeden jelölve van, hol volt a vadkamera — de nem lehet nagyon közel, oda még el kell jutni.</p>'
+         :'<p>...hova is kell menni?</p>')+
+  '<p>Mit tegyünk?</p>'+
+  '<p><button class="ans" id="restbtn">🏨 Szállást keresünk, reggel frissen nekivágunk</button></p>'+
+  '<p><button class="ans" id="gobtn">🥱 Még ma nekivágunk, fáradtan is</button></p>';
+ document.getElementById('restbtn').onclick=e=>{e.stopPropagation();
+  document.getElementById('invbody').innerHTML='<p>Reggel van, kipihentél. Indulunk a vadkamera helye felé...</p>';
+  setTimeout(()=>invPhoto(),1800);};
+ document.getElementById('gobtn').onclick=e=>{e.stopPropagation();
+  document.getElementById('invbody').innerHTML='<p>Nagy sóhaj... lecsukódik a szemed, mintha álmos lennél. Csendben kell közelíteni, különben elmenekül!</p>';
+  setTimeout(()=>{if(Math.random()<0.35){
+    document.getElementById('invbody').innerHTML='<p>Egy nagy sóhaj... az állat megriad és elmenekül! Ma már nem találjuk meg. Holnap újra megpróbáljuk, kipihenten.</p><p><button class="ans" id="retrybtn">🌅 Másnap reggel újra</button></p>';
+    document.getElementById('retrybtn').onclick=ev=>{ev.stopPropagation();invPhoto();};
+   }else invPhoto();},2200);};}
 document.addEventListener('contextmenu',e=>e.preventDefault());
 </script>
 </body>
