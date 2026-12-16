@@ -695,13 +695,37 @@ function arrival(){
   '<p><button class="ans" id="gobtn">🥱 Még ma nekivágunk, fáradtan is</button></p>';
  document.getElementById('restbtn').onclick=e=>{e.stopPropagation();
   document.getElementById('invbody').innerHTML='<p>Reggel van, kipihentél. Indulunk a vadkamera helye felé...</p>';
-  setTimeout(()=>invPhoto(),1800);};
+  setTimeout(()=>searchAnimal(false),1800);};
  document.getElementById('gobtn').onclick=e=>{e.stopPropagation();
   document.getElementById('invbody').innerHTML='<p>Nagy sóhaj... lecsukódik a szemed, mintha álmos lennél. Csendben kell közelíteni, különben elmenekül!</p>';
   setTimeout(()=>{if(Math.random()<0.35){
     document.getElementById('invbody').innerHTML='<p>Egy nagy sóhaj... az állat megriad és elmenekül! Ma már nem találjuk meg. Holnap újra megpróbáljuk, kipihenten.</p><p><button class="ans" id="retrybtn">🌅 Másnap reggel újra</button></p>';
-    document.getElementById('retrybtn').onclick=ev=>{ev.stopPropagation();invPhoto();};
-   }else invPhoto();},2200);};}
+    document.getElementById('retrybtn').onclick=ev=>{ev.stopPropagation();searchAnimal(false);};
+   }else searchAnimal(true);},2200);};}
+
+function searchAnimal(tired){
+ const packed=JSON.parse(localStorage.getItem('vadleso-backpack')||'[]');
+ let chance=40;const notes=[];
+ if(packed.includes('terkep')){chance+=20;notes.push('A térkép mutatja a vadkamera helyét.');}
+ else notes.push('Térkép nélkül csak találgatsz, merre menj.');
+ if(packed.includes('iranytu')){chance+=10;notes.push('Az iránytű pontos irányt ad.');}
+ const hour=new Date().getHours();
+ const night=hour>=19||hour<6;
+ if(night){if(packed.includes('zseblampa')&&packed.includes('elem')){chance+=10;notes.push('A zseblámpa fényében látsz.');}
+  else if(packed.includes('kes')&&packed.includes('kovako')){chance+=10;notes.push('Fáklyát készítettél késsel és kovakővel.');}
+  else{chance-=15;notes.push('Sötét van, fény nélkül alig látsz.');}}
+ if(tired){chance-=15;notes.push('Fáradt vagy, nagy sóhajok...');}
+ if(packed.includes('sip')){chance-=10;notes.push('A síp hangja elriasztja az állatot.');}
+ const weather=['napos','szeles','esős'][Math.floor(Math.random()*3)];
+ if(weather==='esős'){chance-=10;notes.push('Esik, a nyomok eltűnnek.');}
+ if(weather==='szeles'){chance-=5;notes.push('Szél van, messziről megérzi a szagod.');}
+ if(weather==='napos')notes.push('Napos idő, jól látszanak a nyomok.');
+ document.getElementById('invbody').innerHTML='<p><b>Keresés...</b> Időjárás: '+weather+'</p><p>'+notes.join('<br>')+'</p><p id="searchmsg"></p>';
+ setTimeout(()=>{
+  if(Math.random()*100<chance){document.getElementById('searchmsg').textContent='Megtaláltad! Csendben közelíts 20 méterre...';
+   setTimeout(()=>invPhoto(),1600);}
+  else{document.getElementById('searchmsg').innerHTML='Ma nem találtad meg. Éjszakára kint maradsz... '+(packed.includes('csoki')?'A csoki jól jön vacsorára.':'Éhesen alszol el.')+'<p><button class="ans" id="nextday">🌅 Másnap újra keresem</button></p>';
+   document.getElementById('nextday').onclick=e=>{e.stopPropagation();searchAnimal(false);};}},2200);}
 document.addEventListener('contextmenu',e=>e.preventDefault());
 </script>
 </body>
