@@ -170,7 +170,7 @@ button:active{transform:scale(.98)}
 #invest h2{display:none}
 #invest .ans{background:transparent;border:none;border-bottom:2px dotted #6b4a26;border-radius:0;box-shadow:none;font-family:Georgia,serif;font-size:19px;color:#3d2c1c;padding:8px 4px}
 #invest img{border:3px solid #8a6d3b;box-shadow:0 8px 18px rgba(0,0,0,.35)}
-</style>
+@keyframes invpan{from{transform:scale(1.18) translate(-3%,-1%)}to{transform:scale(1.18) translate(3%,2%)}}</style>
 </head>
 <body>
 <div id="wrap">
@@ -475,7 +475,7 @@ function invRender(){
   '<p><b>Hír érkezett az O.R.T.-től:</b> '+invCont+' területén mozgást észleltek. Egy faj még él — de nem tudjuk, melyik.</p>',
   '<p><b>Homályos felvétel:</b></p><img src="assets/'+({'Afrika':'homályos-afrika.jpg','Dél-Amerika':'homályos-delamerika.jpg'}[invCont]||'homályos.jpg')+'" style="width:100%;border-radius:10px;filter:blur(1px)"><p>A kamera csak egy árnyékot rögzített hajnalban. Valami mozog ott kint...</p>',
   '<p><b>Nyomok a földön:</b></p><img src="assets/'+({'Afrika':'labnyom-afrika.jpg','Dél-Amerika':'labnyom-delamerika.jpg'}[invCont]||'labnyom.jpg')+'" style="width:100%;border-radius:10px"><p>Friss lábnyomok vezetnek a sűrű felé. Melyik állat nyoma lehet?</p>',
-  '<p><b>Hangfelvétel:</b> éjszaka különös hangot rögzített a mikrofon.</p><p style="text-align:center"><button id="invsound" class="ans">▶️ Lejátszom a felvételt</button></p><p>A nyom egyre frissebb.</p>',
+  (invAnimal[0].includes('anakond')||invAnimal[0].includes('zsiráf')||invAnimal[0].includes('lajhár')?'<p><b>Hangfelvétel:</b> figyelj csak... szinte semmit nem hallani. Ez is nyom: ez az állat csendben mozog.</p>':'<p><b>Hangfelvétel:</b> éjszaka különös hangot rögzített a mikrofon.</p><p style="text-align:center"><button id="invsound" class="ans">▶️ Lejátszom a felvételt</button></p><p>A nyom egyre frissebb.</p>'),
   '<p><b>Utolsó morzsa:</b> a drón messziről látta. '+invStory+' Rakd össze a képet a szilánkokból!</p><div id="lenspuzzle" style="position:relative;height:300px;border-radius:50%;overflow:hidden;border:6px solid #333;background:#111"></div><p id="invmsg2"></p>'];
  if(invStep<5){
   let h=crumbs[invStep];
@@ -505,12 +505,20 @@ function invExtras(){
   o.connect(g).connect(ctx.destination);o.start();o.stop(ctx.currentTime+1.5);}catch(err){}};
  const lp=document.getElementById('lenspuzzle');
  if(lp){const shapes=['polygon(0 0,55% 0,40% 55%,0 45%)','polygon(55% 0,100% 0,100% 50%,40% 55%)','polygon(0 45%,40% 55%,55% 100%,0 100%)','polygon(40% 55%,100% 50%,100% 100%,55% 100%)'];
+  const img={'Afrika':'assets/homályos-afrika.jpg','Dél-Amerika':'assets/homályos-delamerika.jpg'}[invCont]||'assets/homályos.jpg';
   let placed=0;
   shapes.forEach((sh,i)=>{const d=document.createElement('div');
-   d.style.cssText='position:absolute;inset:0;background:url(assets/homályos.jpg) center/cover;clip-path:'+sh+';opacity:.55;filter:brightness(1.5) saturate(.6);cursor:pointer;outline:2px solid rgba(255,255,255,.7);transition:opacity .5s';
-   d.onclick=e=>{e.stopPropagation();if(d.dataset.done)return;d.dataset.done=1;d.style.opacity=1;d.style.filter='none';placed++;
-    if(placed>=4){document.getElementById('invmsg2').textContent='Összeállt a kép a szilánkokból!';
-     setTimeout(()=>{invStep++;invRender();},1200);}};
+   const off=[[-46,-30],[46,-34],[-42,38],[48,34]][i];
+   d.style.cssText='position:absolute;inset:0;background:url('+img+') center/cover;clip-path:'+sh+';cursor:grab;touch-action:none;transform:translate('+off[0]+'px,'+off[1]+'px) rotate('+(i%2?4:-4)+'deg);filter:brightness(.75)';
+   let sx,sy,ox=off[0],oy=off[1];
+   d.addEventListener('pointerdown',e=>{sx=e.clientX-ox;sy=e.clientY-oy;d.setPointerCapture(e.pointerId);e.stopPropagation();});
+   d.addEventListener('pointermove',e=>{if(sx===undefined||d.dataset.done)return;ox=e.clientX-sx;oy=e.clientY-sy;
+    d.style.transform='translate('+ox+'px,'+oy+'px)';});
+   d.addEventListener('pointerup',e=>{sx=undefined;
+    if(Math.abs(ox)<26&&Math.abs(oy)<26){d.dataset.done=1;ox=0;oy=0;
+     d.style.transform='translate(0,0)';d.style.filter='none';placed++;
+     if(placed>=4){document.getElementById('invmsg2').textContent='Összeállt a kép a szilánkokból!';
+      setTimeout(()=>{invStep++;invRender();},1200);}}});
    lp.appendChild(d);});}
 }
 
@@ -520,7 +528,7 @@ function invPhoto(){
  invSex=Math.random()<0.5?'hím':'nőstény';
  const img={'Afrika':'assets/homályos-afrika.jpg','Dél-Amerika':'assets/homályos-delamerika.jpg'}[invCont]||'assets/homályos.jpg';
  b.innerHTML='<p><b>Ott van!</b> A drón képe összeállt — most fényképezd le, mielőtt elmozdul!</p>'+
- '<div style="position:relative;overflow:hidden;border-radius:12px"><img id="invvid" src="'+img+'" style="width:100%;display:block;transition:transform 6s linear;transform:scale(1.15) translateX(-3%)">'+
+ '<div style="position:relative;overflow:hidden;border-radius:12px"><img id="invvid" src="'+img+'" style="width:100%;display:block;animation:invpan 7s ease-in-out infinite alternate">'+
  '<div style="position:absolute;inset:18% 28%;border:3px dashed rgba(255,255,255,.85);border-radius:12px"></div></div>'+
  '<p id="invmsg3"></p><p style="text-align:center"><button id="invshot" class="ans">📸 Fényképezek!</button></p>';
  const start=Date.now();
