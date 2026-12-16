@@ -170,7 +170,7 @@ button:active{transform:scale(.98)}
 #invest h2{display:none}
 #invest .ans{background:transparent;border:none;border-bottom:2px dotted #6b4a26;border-radius:0;box-shadow:none;font-family:Georgia,serif;font-size:19px;color:#3d2c1c;padding:8px 4px}
 #invest img{border:3px solid #8a6d3b;box-shadow:0 8px 18px rgba(0,0,0,.35)}
-@keyframes invpan{from{transform:scale(1.18) translate(-3%,-1%)}to{transform:scale(1.18) translate(3%,2%)}}</style>
+@keyframes invpan{from{transform:scale(1.18) translate(-3%,-1%)}to{transform:scale(1.18) translate(3%,2%)}}#skip{top:calc(12px + env(safe-area-inset-top,0px));bottom:auto;right:12px;width:44px;height:44px;padding:0;border-radius:50%;font-size:18px;background:rgba(244,236,214,.85)}</style>
 </head>
 <body>
 <div id="wrap">
@@ -243,7 +243,7 @@ button:active{transform:scale(.98)}
 </div></div></div>
 <div id="msg"></div>
 </div>
-<div id="enc"><div id="pickbook"></div><div id="encbook"><h2>Állatok Enciklopédiája</h2><div id="encspread"></div><div id="leaf"></div><button id="encback" style="display:none"></button></div></div><button id="skip">⏩ Ugrás az asztalhoz</button><script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.min.js"></script><script>
+<div id="enc"><div id="pickbook"></div><div id="encbook"><h2>Állatok Enciklopédiája</h2><div id="encspread"></div><div id="leaf"></div><button id="encback" style="display:none"></button></div></div><button id="skip">⏩</button><script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.min.js"></script><script>
 const msg=document.getElementById('msg');
 let t;
 function show(text){msg.textContent=text;msg.style.display='block';clearTimeout(t);t=setTimeout(()=>msg.style.display='none',2600);}
