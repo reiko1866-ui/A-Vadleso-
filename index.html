@@ -127,7 +127,7 @@ button:active{transform:scale(.98)}
 <div id="intro"><img id="datumimg" src="assets/kep2.jpg" alt=""></div>
 <div id="scenes"><div class="scene"><img src="assets/kep3.jpg" alt=""><div class="cap">Az emberiség szinte mindent kiirtott. Az erdők elnémultak, a folyók kiszáradtak, az állatok eltűntek.</div></div><div class="scene"><img src="assets/kep4.jpg" alt=""><div class="cap">2150-re már alig maradt belőlük. És az emberek végre megértették: ha az állatok elpusztulnak, velük együtt a világ is elvész.</div></div><div class="scene"><img src="assets/kep5.jpg" alt=""><div class="cap">A nemzetek összefogtak. Kéz a kézben, zászlók nélkül. Egyetlen célért: megmenteni minden fajt, ami még él a Földön.</div></div><div class="scene"><img src="assets/kep6.jpg" alt=""><div class="cap">Az O.R.T. vállalat szavát adta: minden állatért, ami a Földön van, megtesz mindent, hogy megmentsék az összes fajt.</div></div><div class="scene" id="lastscene"><img src="assets/kep7.jpg" alt=""><div class="cap" id="lastcap">Rád van most szükség.<br>Te vagy az utolsó reménysugár.</div><div id="hiszen">Hiszen te vagy</div><div id="avadleso">A Vadleső</div></div></div>
 
-<div id="dron"><img id="dronbg" src="assets/kep8.jpg" alt=""><video id="dv" src="assets/dron.mp4" muted playsinline preload="auto"></video>
+<div id="dron"><img id="dronbg" src="assets/kep7.jpg" alt=""><video id="dv" src="assets/dron.mp4" muted playsinline preload="auto"></video>
 <button id="dplay">▶</button><div id="handle"></div><div id="inside2"></div></div>
 <div id="belepes"><video id="bv" src="assets/belepes.mp4" muted playsinline preload="auto"></video></div>
 <div id="menu"><img src="assets/kep9.jpg" alt="">
@@ -201,11 +201,11 @@ document.getElementById('wrap').onclick=()=>{
 document.querySelectorAll('.row button').forEach(b=>b.onclick=()=>show(b.dataset.m));
 let arrived=false;const dv=document.getElementById('dv');
 dv.addEventListener('ended',()=>{arrived=true;});
-document.getElementById('dplay').onclick=e=>{e.stopPropagation();e.currentTarget.style.display='none';dv.classList.add('on');dv.play().catch(()=>{});};
+document.getElementById('dplay').onclick=e=>{e.stopPropagation();e.currentTarget.style.display='none';dv.classList.add('on');dv.load();dv.play().catch(()=>{});};
 const bv=document.getElementById('bv');
 bv.addEventListener('ended',()=>{document.getElementById('menu').classList.add('on');
  });
-document.getElementById('handle').onclick=e=>{e.stopPropagation();if(!arrived)return;
+document.getElementById('handle').onclick=e=>{e.stopPropagation();
  document.getElementById('belepes').classList.add('on');bv.play().catch(()=>{});};
 const toast=document.getElementById('toast');let tt;
 document.querySelectorAll('.hot').forEach(h=>h.onclick=e=>{e.stopPropagation();
