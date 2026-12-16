@@ -737,9 +737,22 @@ function buildHabitatBase(){
  document.querySelectorAll('.habans').forEach(btn=>btn.onclick=e=>{e.stopPropagation();
   if(btn.dataset.o===habitatBase[invCont]){btn.classList.add('good');
    document.getElementById('habmsg').innerHTML='Az élőhely alapja elkészült: '+btn.dataset.o+'. <button class="ans" id="habgo">Rácsatlakozunk a vadkamerákra ➡️</button>';
-   document.getElementById('habgo').onclick=ev=>{ev.stopPropagation();invRender();};}
+   document.getElementById('habgo').textContent='Építsük tovább ➡️';document.getElementById('habgo').onclick=ev=>{ev.stopPropagation();habitatSteps(0);};}
   else{btn.classList.add('bad');
    document.getElementById('habmsg').textContent='Hm... a helyszín nem ilyen. Gondold át újra!';}});}
+
+function habitatSteps(step){
+ const steps=[
+  ['Víz','Minden állatnak kell víz. Mit építsünk?',['Itató','Patak','Tó']],
+  ['Menedék','Hol bújjon meg, hol pihenjen?',['Nagy fa árnyéka','Bokrok','Sziklaüreg']],
+  ['Táplálék','Mit egyen, amíg megérkezik?',['Friss fű','Levelek és hajtások','Gyümölcsök']]];
+ if(step>=steps.length){
+  document.getElementById('invbody').innerHTML='<p><b>Az élőhely elkészült!</b></p><p>Alap terep, víz, menedék és táplálék várja az állatot. Most rácsatlakozunk a vadkamerákra, hogy kiderüljön, ki költözik ide.</p><p><button class="ans" id="habdone">Vadkamerák ➡️</button></p>';
+  document.getElementById('habdone').onclick=e=>{e.stopPropagation();invRender();};return;}
+ const st=steps[step];
+ document.getElementById('invbody').innerHTML='<p><b>Élőhely-építés: '+st[0]+'</b> ('+(step+1)+'/3)</p><p>'+st[1]+'</p>'+
+  st[2].map(o=>'<p><button class="ans habstep">'+o+'</button></p>').join('');
+ document.querySelectorAll('.habstep').forEach(btn=>btn.onclick=e=>{e.stopPropagation();habitatSteps(step+1);});}
 document.addEventListener('contextmenu',e=>e.preventDefault());
 </script>
 </body>
