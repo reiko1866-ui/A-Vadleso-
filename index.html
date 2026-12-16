@@ -503,8 +503,8 @@ function invExtras(){
  if(lp){const shapes=['polygon(0 0,55% 0,40% 55%,0 45%)','polygon(55% 0,100% 0,100% 50%,40% 55%)','polygon(0 45%,40% 55%,55% 100%,0 100%)','polygon(40% 55%,100% 50%,100% 100%,55% 100%)'];
   let placed=0;
   shapes.forEach((sh,i)=>{const d=document.createElement('div');
-   d.style.cssText='position:absolute;inset:0;background:url(assets/homályos.jpg) center/cover;clip-path:'+sh+';opacity:.25;cursor:pointer;transition:opacity .5s';
-   d.onclick=e=>{e.stopPropagation();if(d.dataset.done)return;d.dataset.done=1;d.style.opacity=1;placed++;
+   d.style.cssText='position:absolute;inset:0;background:url(assets/homályos.jpg) center/cover;clip-path:'+sh+';opacity:.55;filter:brightness(1.5) saturate(.6);cursor:pointer;outline:2px solid rgba(255,255,255,.7);transition:opacity .5s';
+   d.onclick=e=>{e.stopPropagation();if(d.dataset.done)return;d.dataset.done=1;d.style.opacity=1;d.style.filter='none';placed++;
     if(placed>=4){document.getElementById('invmsg2').textContent='Összeállt a kép a szilánkokból!';
      setTimeout(()=>{invStep++;invRender();},1200);}};
    lp.appendChild(d);});}
