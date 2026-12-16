@@ -210,6 +210,13 @@ button:active{transform:scale(.98)}
 <button class="fans" id="flyno">Nem, repüljünk tovább ➡️</button>
 <p id="flymsg"></p></div></div></div>
 <button id="mapback">← Vissza az asztalhoz</button></div>
+
+<div id="invest" style="position:absolute;inset:0;z-index:40;display:none;background:rgba(20,16,10,.55);padding:6vh 5vw">
+ <div style="background:linear-gradient(#f7f0da,#efe3c2);border:3px solid #8a6d3b;border-radius:14px;padding:20px;height:100%;overflow:auto;color:#3d2c1c;font-family:Georgia,serif">
+  <h2 style="text-align:center">🔍 Nyomozás</h2>
+  <div id="invbody"></div>
+ </div>
+</div>
 <div id="toast"></div><div id="letter"><div id="paper">
 <p>Kedves Vadleső!</p>
 <p>Köszönöm szépen, hogy a játékommal játszol. Én készítettem neked ezt a világot, és most rád bízom.</p>
@@ -271,6 +278,7 @@ document.querySelectorAll('.hot').forEach(h=>h.onpointerdown=e=>{e.stopPropagati
  if(h.dataset.t&&h.dataset.t.includes('Enciklopédiája')){document.getElementById('enc').classList.add('on');buildFlip();return;}
  if(h.dataset.t&&h.dataset.t.includes('Rezervátum')){startFly();return;}
  if(h.dataset.t&&h.dataset.t.includes('Expedíciók')){document.getElementById('mapview').classList.add('on');return;}
+ if(h.dataset.t&&h.dataset.t.includes('Nyomozás')){startInvest();return;}
  toast.textContent=h.dataset.t;toast.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('on'),2200);});
 document.getElementById('envelope').onclick=e=>{e.stopPropagation();document.getElementById('letter').classList.add('on');};
 document.getElementById('letterok').onclick=e=>{e.stopPropagation();localStorage.setItem('vadleso-level','1');document.getElementById('letter').classList.remove('on');};
@@ -303,8 +311,23 @@ const animals={
 'Észak-Amerika':['amerikai bölényt','🦬',[['Hol lakik a bölény, milyen közegben?',['Prérin, füves pusztán',1],['Esőerdőben'],['Barlangban']],['Mit eszik a bölény?',['Füvet',1],['Más állatokat'],['Halat']],['Mikor aktív a bölény?',['Nappal legel',1],['Csak éjjel'],['Csak alkonyatkor']]]],
 'Dél-Amerika':['anakondát','🐍',[['Hol lakik az anakonda, milyen közegben?',['Esőerdei folyókban és mocsarakban',1],['Sivatagban'],['Havas hegyekben']],['Mit eszik az anakonda?',['Halat, madarat, emlősöket',1],['Csak leveleket'],['Csak rovarokat']],['Mikor vadászik az anakonda?',['Főleg éjjel',1],['Csak délben'],['Csak hajnalban']]]],
 'Ausztrália':['vörös óriáskengurut','🦘',[['Hol lakik a kenguru, milyen közegben?',['Nyílt füves területen',1],['Hómezőn'],['Mélytengerben']],['Mit eszik a kenguru?',['Füvet és leveleket',1],['Más állatokat'],['Halat']],['Mikor aktív a kenguru?',['Hajnalban és alkonyatkor',1],['Csak délben'],['Csak éjfélkor']]]]};
+
+const pool={
+'Európa':[['európai borzot','🦡','Erdő, mező','Gilisztát, rovarokat, gyümölcsöt','Éjjel'],['európai vidrát','🦦','Folyók, tavak','Halat, rákot','Alkonyatkor és éjjel'],['gímszarvast','🦌','Erdő, tisztás','Füvet, leveleket, kérget','Hajnalban és alkonyatkor']],
+'Afrika':[['zsiráfot','🦒','Szavanna','Akácleveleket','Nappal'],['vízilovat','🦛','Folyók, tavak','Füvet','Éjjel legel'],['orrszarvút','🦏','Szavanna, bozótos','Füvet, leveleket','Hajnalban és este']],
+'Ázsia':[['szibériai tigrist','🐯','Tajga, erdő','Szarvast, vaddisznót','Éjjel'],['indiai elefántot','🐘','Erdő, füves puszta','Füvet, leveleket','Hajnalban és este'],['hópárducot','🐆','Magas hegyek','Hegyi kecskét, juhot','Alkonyatkor']],
+'Észak-Amerika':[['jávorszarvast','🫎','Erdő, mocsár','Leveleket, vízinövényeket','Hajnalban és alkonyatkor'],['grizzly medvét','🐻','Erdő, hegyek','Lazacot, bogyókat, emlősöket','Hajnalban és este'],['prérifarkast','🐺','Préri, sivatag','Nyulat, rágcsálókat','Éjjel']],
+'Dél-Amerika':[['jaguárt','🐆','Esőerdő, mocsár','Halat, kajmánt, emlősöket','Éjjel'],['lajhárt','🦥','Esőerdő lombkoronája','Leveleket','Éjjel'],['kapibarát','🦫','Folyópart, mocsár','Füvet, vízinövényeket','Hajnalban és alkonyatkor']],
+'Ausztrália':[['koalát','🐨','Eukaliptusz-erdő','Eukaliptusz-leveleket','Éjjel'],['kacsacsőrű emlőst','🦫','Folyók, patakok','Rovarokat, rákokat','Alkonyatkor és éjjel'],['vombatot','🦡','Erdő, füves puszta','Füvet, gyökereket','Éjjel']]};
+let curAnimal=null;
+function randomAnimal(cont){
+ const list=[animals[cont]].concat((pool[cont]||[]).map(p=>[p[0],p[1],[
+  ['Hol lakik, milyen közegben?',[p[2],1],['Sivatag közepe'],['Óceán mélye']],
+  ['Mit eszik?',[p[3],1],['Csak köveket'],['Csak havat']],
+  ['Mikor aktív?',[p[4],1],['Csak délben'],['Soha nem alszik']]]]));
+ return list[Math.floor(Math.random()*list.length)];}
 let good=0;
-function fillKnow(){const a=animals[curCont?curCont[0]:'Európa']||animals['Európa'];good=0;
+function fillKnow(){const cont=curCont?curCont[0]:'Európa';const a=randomAnimal(cont);curAnimal=a;good=0;
  document.getElementById('knowmsg').textContent='';
  let h='<p>A nyomok alapján egy <b>'+a[0]+'</b> keresünk. Válaszolj a kérdésekre, hogy szűkítsük a keresést!</p>';
  a[2].forEach((q,i)=>{h+='<p>'+(i+1)+'. '+q[0]+'<br>';
@@ -422,6 +445,38 @@ document.getElementById('pickbook').onclick=e=>{e.stopPropagation();
 
 document.getElementById('enc').addEventListener('pointerdown',e=>{
  if(e.target.id==='enc'){document.getElementById('encback').click();}});
+
+let invStep=0,invAnimal=null,invCont=null;
+function startInvest(){
+ const conts2=Object.keys(pool);invCont=conts2[Math.floor(Math.random()*conts2.length)];
+ invAnimal=randomAnimal(invCont);curAnimal=invAnimal;invStep=0;
+ document.getElementById('invest').style.display='block';invRender();}
+function invRender(){
+ const b=document.getElementById('invbody');const a=invAnimal;
+ const crumbs=[
+  '<p>📰 <b>Hír érkezett az O.R.T.-től:</b> '+invCont+' területén mozgást észleltek. Egy faj még él — de nem tudjuk, melyik.</p>',
+  '<p>📷 <b>Homályos felvétel:</b> a kamera csak egy árnyékot rögzített hajnalban. Valami mozog ott kint...</p>',
+  '<p>🐾 <b>Nyomok a földön:</b> friss lábnyomok vezetnek a sűrű felé. Melyik állat nyoma lehet?</p>',
+  '<p>🔊 <b>Hangfelvétel:</b> éjszaka különös hangot rögzített a mikrofon. A nyom egyre frissebb.</p>',
+  '<p>🎥 <b>Utolsó morzsa:</b> a drón messziről látta. Most már összeáll a kép...</p>'];
+ if(invStep<5){
+  let h=crumbs[invStep];
+  if(invStep===2){h+='<p><button class="ans invans">Emlős nyoma</button><button class="ans invans">Madár nyoma</button><button class="ans invans">Hal nyoma</button></p><p id="invmsg"></p>';}
+  else h+='<p style="text-align:center"><button id="invnext" class="ans">Tovább a nyom után ➡️</button></p>';
+  b.innerHTML=h;
+  const nx=document.getElementById('invnext');if(nx)nx.onclick=e=>{e.stopPropagation();invStep++;invRender();};
+  document.querySelectorAll('.invans').forEach(btn=>btn.onclick=e=>{e.stopPropagation();
+   if(btn.textContent.includes('Emlős')){btn.classList.add('good');document.getElementById('invmsg').textContent='Helyes! Emlősre utal a nyom.';
+    setTimeout(()=>{invStep++;invRender();},1100);}
+   else btn.classList.add('bad');});
+ }else{
+  b.innerHTML='<p style="text-align:center;font-size:44px">'+a[1]+'</p><p>A nyomok alapján egy <b>'+a[0]+'</b> keresünk '+invCont+' területén!</p><p style="text-align:center"><button id="invknow" class="ans">Mit is tudunk? ➡️</button></p>';
+  document.getElementById('invknow').onclick=e=>{e.stopPropagation();
+   document.getElementById('invest').style.display='none';
+   curCont=[invCont,50,50];fillKnow();document.getElementById('know').classList.add('on');};}
+}
+document.getElementById('invest').addEventListener('pointerdown',e=>{
+ if(e.target.id==='invest')document.getElementById('invest').style.display='none';});
 document.addEventListener('contextmenu',e=>e.preventDefault());
 </script>
 </body>
