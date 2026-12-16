@@ -330,7 +330,7 @@ function encRender(){const a=encAnimals[encPage];
  const saved=JSON.parse(localStorage.getItem('vadleso-enc')||'{}')[a[1]]||{};
  const f=(label,field)=>'<p>'+label+': <input data-f="'+field+'" placeholder="......." value="'+(saved[field]||'')+'"></p>';
  document.getElementById('encspread').innerHTML=
- '<div class="encpage left"><div class="big">'+a[0]+'</div><h3>'+a[1]+'</h3></div>'+
+ '<div class="encpage left"><img src="assets/allat/'+['roka','elefant','panda','boleny','anakonda','kenguru'][encPage]+'.jpg" style="width:100%;border:3px solid #8a6d3b;border-radius:6px;box-shadow:0 6px 16px rgba(0,0,0,.35)"><h3>'+a[1]+'</h3></div>'+
  '<div class="encpage"><h3>Leírás</h3>'+f('🏠 Élőhely','habitat')+f('🍽️ Táplálkozás','food')+f('🌍 Honnan származik','origin')+f('🕐 Mikor aktív','active')+
  '<p id="encmsg"></p><button id="encsave">✍️ Beírom a könyvbe</button></div>';
  document.getElementById('encsave').onclick=e=>{e.stopPropagation();
