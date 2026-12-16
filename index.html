@@ -331,7 +331,8 @@ function randomAnimal(cont){
   ['Hol lakik, milyen közegben?',[p[2],1],['Sivatag közepe'],['Óceán mélye']],
   ['Mit eszik?',[p[3],1],['Csak köveket'],['Csak havat']],
   ['Mikor aktív?',[p[4],1],['Csak délben'],['Soha nem alszik']]]]));
- return list[Math.floor(Math.random()*list.length)];}
+ const withClip=list.filter(a=>['zsiráf','medv','pand','kapibar','víziló','vízilovat','orrszarv','hópárduc','vombat'].some(k=>a[0].includes(k)));
+ return (withClip.length?withClip:list)[Math.floor(Math.random()*(withClip.length||list.length))];}
 let good=0;
 function fillKnow(){const cont=curCont?curCont[0]:'Európa';const a=randomAnimal(cont);curAnimal=a;good=0;
  document.getElementById('knowmsg').textContent='';
@@ -531,7 +532,7 @@ function invPhoto(){
  invSex=Math.random()<0.5?'hím':'nőstény';
  const img={'Afrika':'assets/homályos-afrika.jpg','Dél-Amerika':'assets/homályos-delamerika.jpg','Ázsia':'assets/homályos-azsia.jpg'}[invCont]||'assets/homályos.jpg';
  b.innerHTML='<p><b>Ott van!</b> A drón képe összeállt — most fényképezd le, mielőtt elmozdul!</p>'+
- (({'zsiráf':'zsiraf','medv':'medve','pand':'panda'}[Object.keys({'zsiráf':1,'medv':1,'pand':1}).find(k=>invAnimal[0].includes(k))]||'')?'<div style="position:relative;overflow:hidden;border-radius:12px"><video id="invvid" src="assets/'+({'zsiráf':'zsiraf','medv':'medve','pand':'panda'}[Object.keys({'zsiráf':1,'medv':1,'pand':1}).find(k=>invAnimal[0].includes(k))])+'.mp4" autoplay muted loop playsinline style="width:100%;display:block"></video>':'<div style="position:relative;overflow:hidden;border-radius:12px"><img id="invvid" src="'+img+'" style="width:100%;display:block;animation:invpan 7s ease-in-out infinite alternate">')+
+ (({'zsiráf':'zsiraf','medv':'medve','pand':'panda','kapibar':'kapibara','víziló':'vizilo','vízilovat':'vizilo','orrszarv':'orrszarvu','hópárduc':'hoparduc','vombat':'vombat'}[Object.keys({'zsiráf':1,'medv':1,'pand':1,'kapibar':1,'víziló':1,'vízilovat':1,'orrszarv':1,'hópárduc':1,'vombat':1}).find(k=>invAnimal[0].includes(k))]||'')?'<div style="position:relative;overflow:hidden;border-radius:12px"><video id="invvid" src="assets/'+({'zsiráf':'zsiraf','medv':'medve','pand':'panda','kapibar':'kapibara','víziló':'vizilo','vízilovat':'vizilo','orrszarv':'orrszarvu','hópárduc':'hoparduc','vombat':'vombat'}[Object.keys({'zsiráf':1,'medv':1,'pand':1,'kapibar':1,'víziló':1,'vízilovat':1,'orrszarv':1,'hópárduc':1,'vombat':1}).find(k=>invAnimal[0].includes(k))])+'.mp4" autoplay muted loop playsinline style="width:100%;display:block"></video>':'<div style="position:relative;overflow:hidden;border-radius:12px"><img id="invvid" src="'+img+'" style="width:100%;display:block;animation:invpan 7s ease-in-out infinite alternate">')+
  '<div style="position:absolute;inset:18% 28%;border:3px dashed rgba(255,255,255,.85);border-radius:12px"></div></div>'+
  '<p id="invmsg3"></p><p style="text-align:center"><button id="invshot" class="ans">📸 Fényképezek!</button></p>';
  const start=Date.now();
