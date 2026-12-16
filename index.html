@@ -243,7 +243,7 @@ button:active{transform:scale(.98)}
 </div></div></div>
 <div id="msg"></div>
 </div>
-<div id="enc"><div id="pickbook"></div><div id="encbook"><h2>Állatok Enciklopédiája</h2><div id="encspread"></div><div id="leaf"></div><button id="encback" style="display:none"></button></div></div><button id="skip">⏩</button><script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.min.js"></script><script>
+<div id="enc"><div id="pickbook"></div><div id="encbook"><div id="encspread"></div><div id="leaf"></div><button id="encback" style="display:none"></button></div></div><button id="skip">⏩</button><script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.min.js"></script><script>
 const msg=document.getElementById('msg');
 let t;
 function show(text){msg.textContent=text;msg.style.display='block';clearTimeout(t);t=setTimeout(()=>msg.style.display='none',2600);}
@@ -325,14 +325,18 @@ const pool={
 'Észak-Amerika':[['jávorszarvast','🫎','Erdő, mocsár','Leveleket, vízinövényeket','Hajnalban és alkonyatkor'],['grizzly medvét','🐻','Erdő, hegyek','Lazacot, bogyókat, emlősöket','Hajnalban és este'],['prérifarkast','🐺','Préri, sivatag','Nyulat, rágcsálókat','Éjjel']],
 'Dél-Amerika':[['jaguárt','🐆','Esőerdő, mocsár','Halat, kajmánt, emlősöket','Éjjel'],['lajhárt','🦥','Esőerdő lombkoronája','Leveleket','Éjjel'],['kapibarát','🦫','Folyópart, mocsár','Füvet, vízinövényeket','Hajnalban és alkonyatkor']],
 'Ausztrália':[['koalát','🐨','Eukaliptusz-erdő','Eukaliptusz-leveleket','Éjjel'],['kacsacsőrű emlőst','🦫','Folyók, patakok','Rovarokat, rákokat','Alkonyatkor és éjjel'],['vombatot','🦡','Erdő, füves puszta','Füvet, gyökereket','Éjjel']]};
+const CLIPMAP={'rók':'roka','zsiráf':'zsiraf','medv':'medve','pand':'panda','kapibar':'kapibara','víziló':'vizilo','vízilovat':'vizilo','orrszarv':'orrszarvu','hópárduc':'hoparduc','vombat':'vombat'};
+function clipKey(name){const k=Object.keys(CLIPMAP).find(k=>name.includes(k));return k?CLIPMAP[k]:'';}
+const DISPLAY={roka:'Vörös róka',zsiraf:'Zsiráf',medve:'Grizzly medve',panda:'Óriáspanda',kapibara:'Kapibara',vizilo:'Víziló',orrszarvu:'Orrszarvú',hoparduc:'Hópárduc',vombat:'Vombat'};
+const TRACKS={roka:'Keskeny mancsnyomok a sárban: négy ujj és a karmok lenyomata, szinte egy egyenes vonalban egymás mögött.',zsiraf:'Hatalmas nyomok: két félből álló, mély patanyom a porban.',medve:'Széles mancsnyom öt ujjal, a karmok lenyomata jóval a mancs előtt látszik.',panda:'Széles mancsnyom öt ujjal, körülötte szétszórt bambuszlevelek.',kapibara:'Úszóhártyás ujjak nyoma a sáros vízparton, a víz felé vezet.',vizilo:'Nagy, négy ujjas nyomok a vízparti sárban, mélyen besüppedve.',orrszarvu:'Három részre tagolt, kerek patanyom a kemény földön.',hoparduc:'Nagy, kerek mancsnyom a porban, karomnyom alig látszik benne.',vombat:'Rövid, széles mancsnyom erős karmokkal, alacsony üreg bejárata közelében.'};
 let curAnimal=null;
 function randomAnimal(cont){
  const list=[animals[cont]].concat((pool[cont]||[]).map(p=>[p[0],p[1],[
   ['Hol lakik, milyen közegben?',[p[2],1],['Sivatag közepe'],['Óceán mélye']],
   ['Mit eszik?',[p[3],1],['Csak köveket'],['Csak havat']],
   ['Mikor aktív?',[p[4],1],['Csak délben'],['Soha nem alszik']]]]));
- const withClip=list.filter(a=>['zsiráf','medv','pand','kapibar','víziló','vízilovat','orrszarv','hópárduc','vombat'].some(k=>a[0].includes(k)));
- return (withClip.length?withClip:list)[Math.floor(Math.random()*(withClip.length||list.length))];}
+ const withClip=list.filter(a=>clipKey(a[0]));
+ return withClip[Math.floor(Math.random()*withClip.length)];}
 let good=0;
 function fillKnow(){const cont=curCont?curCont[0]:'Európa';const a=randomAnimal(cont);curAnimal=a;good=0;
  document.getElementById('knowmsg').textContent='';
@@ -424,9 +428,11 @@ let pageFlip=null;
 function buildFlip(){
  const imgs=['roka','elefant','panda','boleny','anakonda','kenguru'];
  let html='';
- JSON.parse(localStorage.getItem('vadleso-photographed')||'[]').forEach(p=>{
-  html+='<div class="page"><h3>'+p.name+'</h3><p style="text-align:center;font-size:40px">'+(p.sex==='hím'?'♂️':'♀️')+'</p><p>Kontinens: '+p.continent+'</p><p>Nem: '+p.sex+'</p><p><i>Lefényképezve az expedíción</i></p></div>';});
  html+='<div class="page" style="background:linear-gradient(135deg,#5a3d1e,#8a6238 60%,#6b4a26);color:#f4ecd6;text-align:center"><h2 style="margin-top:38%">Állatok<br>Enciklopédiája</h2></div>';
+ JSON.parse(localStorage.getItem('vadleso-photographed')||'[]').forEach(p=>{
+  const key=p.key||clipKey(p.name||'');
+  const disp=DISPLAY[key]||((p.name||'').replace(/t$/,'').replace(/^./,c=>c.toUpperCase()));
+  html+='<div class="page"><h3>'+disp+'</h3>'+(key?'<img src="assets/nyom/'+key+'-kirakos.jpg" style="width:100%;border-radius:8px">':'<p style="text-align:center;font-size:44px">🐾</p>')+'<p style="text-align:center;font-size:32px">'+(p.sex==='hím'?'♂️':'♀️')+'</p><p>Kontinens: '+p.continent+'</p><p>Nem: '+p.sex+'</p><p><i>Lefényképezve az expedíción</i></p></div>';});
  encAnimals.forEach((a,i)=>{
   html+='<div class="page"><h3>'+a[1]+'</h3><img src="assets/allat/'+imgs[i]+'.jpg?v=3"></div>';
   const saved=JSON.parse(localStorage.getItem('vadleso-enc')||'{}')[a[1]]||{};
@@ -477,9 +483,9 @@ function invRender(){
  const b=document.getElementById('invbody');const a=invAnimal;
  const crumbs=[
   '<p><b>Hír érkezett az O.R.T.-től:</b> '+invCont+' területén mozgást észleltek. Egy faj még él — de nem tudjuk, melyik.</p>',
-  '<p><b>Homályos felvétel:</b></p><img src="assets/'+({'Afrika':'homályos-afrika.jpg','Dél-Amerika':'homályos-delamerika.jpg','Ázsia':'homályos-azsia.jpg'}[invCont]||'homályos.jpg')+'" style="width:100%;border-radius:10px;filter:blur(1px)"><p>A kamera csak egy árnyékot rögzített hajnalban. Valami mozog ott kint...</p>',
-  '<p><b>Nyomok a földön:</b></p><img src="assets/'+({'Afrika':'labnyom-afrika.jpg','Dél-Amerika':'labnyom-delamerika.jpg'}[invCont]||'labnyom.jpg')+'" style="width:100%;border-radius:10px"><p>Friss lábnyomok vezetnek a sűrű felé. Melyik állat nyoma lehet?</p>',
-  (invAnimal[0].includes('anakond')||invAnimal[0].includes('zsiráf')||invAnimal[0].includes('lajhár')?'<p><b>Hangfelvétel:</b> figyelj csak... szinte semmit nem hallani. Ez is nyom: ez az állat csendben mozog.</p>':'<p><b>Hangfelvétel:</b> éjszaka különös hangot rögzített a mikrofon.</p><p style="text-align:center"><button id="invsound" class="ans">▶️ Lejátszom a felvételt</button></p><p>A nyom egyre frissebb.</p>'),
+  '<p><b>Homályos felvétel:</b></p><img src="assets/nyom/'+clipKey(invAnimal[0])+'-hom.jpg" style="width:100%;border-radius:10px;filter:blur(2px)"><p>A kamera csak egy árnyékot rögzített hajnalban. Valami mozog ott kint...</p>',
+  '<p><b>Nyomok a földön:</b></p><p>'+(TRACKS[clipKey(invAnimal[0])]||'Friss nyomok vezetnek a sűrű felé.')+'</p><p>Melyik állat nyoma lehet?</p>',
+  (clipKey(invAnimal[0])==='zsiraf'?'<p><b>Hangfelvétel:</b> figyelj csak... szinte semmit nem hallani. Ez is nyom: ez az állat csendben mozog.</p>':'<p><b>Hangfelvétel:</b> a mikrofon csak neszt és szelet rögzített, az állat hangja nem hallatszik tisztán. A nyom egyre frissebb.</p>'),
   '<p><b>Utolsó morzsa:</b> a drón messziről látta. '+invStory+' Rakd össze a képet a szilánkokból!</p><div id="lenspuzzle" style="position:relative;height:300px;border-radius:50%;overflow:hidden;border:6px solid #333;background:#111"></div><p id="invmsg2"></p>'];
  if(invStep<5){
   let h=crumbs[invStep];
@@ -509,7 +515,7 @@ function invExtras(){
   o.connect(g).connect(ctx.destination);o.start();o.stop(ctx.currentTime+1.5);}catch(err){}};
  const lp=document.getElementById('lenspuzzle');
  if(lp){const shapes=['polygon(0 0,55% 0,40% 55%,0 45%)','polygon(55% 0,100% 0,100% 50%,40% 55%)','polygon(0 45%,40% 55%,55% 100%,0 100%)','polygon(40% 55%,100% 50%,100% 100%,55% 100%)'];
-  const img={'Afrika':'assets/homályos-afrika.jpg','Dél-Amerika':'assets/homályos-delamerika.jpg','Ázsia':'assets/homályos-azsia.jpg'}[invCont]||'assets/homályos.jpg';
+  const img='assets/nyom/'+clipKey(invAnimal[0])+'-kirakos.jpg';
   let placed=0;
   shapes.forEach((sh,i)=>{const d=document.createElement('div');
    const off=[[-46,-30],[46,-34],[-42,38],[48,34]][i];
@@ -530,19 +536,19 @@ let invSex=null;
 function invPhoto(){
  const b=document.getElementById('invbody');
  invSex=Math.random()<0.5?'hím':'nőstény';
- const img={'Afrika':'assets/homályos-afrika.jpg','Dél-Amerika':'assets/homályos-delamerika.jpg','Ázsia':'assets/homályos-azsia.jpg'}[invCont]||'assets/homályos.jpg';
- b.innerHTML='<p><b>Ott van!</b> A drón képe összeállt — most fényképezd le, mielőtt elmozdul!</p>'+
- (({'zsiráf':'zsiraf','medv':'medve','pand':'panda','kapibar':'kapibara','víziló':'vizilo','vízilovat':'vizilo','orrszarv':'orrszarvu','hópárduc':'hoparduc','vombat':'vombat'}[Object.keys({'zsiráf':1,'medv':1,'pand':1,'kapibar':1,'víziló':1,'vízilovat':1,'orrszarv':1,'hópárduc':1,'vombat':1}).find(k=>invAnimal[0].includes(k))]||'')?'<div style="position:relative;overflow:hidden;border-radius:12px"><video id="invvid" src="assets/'+({'zsiráf':'zsiraf','medv':'medve','pand':'panda','kapibar':'kapibara','víziló':'vizilo','vízilovat':'vizilo','orrszarv':'orrszarvu','hópárduc':'hoparduc','vombat':'vombat'}[Object.keys({'zsiráf':1,'medv':1,'pand':1,'kapibar':1,'víziló':1,'vízilovat':1,'orrszarv':1,'hópárduc':1,'vombat':1}).find(k=>invAnimal[0].includes(k))])+'.mp4" autoplay muted loop playsinline style="width:100%;display:block"></video>':'<div style="position:relative;overflow:hidden;border-radius:12px"><img id="invvid" src="'+img+'" style="width:100%;display:block;animation:invpan 7s ease-in-out infinite alternate">')+
+ const key=clipKey(invAnimal[0]);
+ b.innerHTML='<p><b>Ott van!</b> Mozog — most fényképezd le mozgás közben!</p>'+
+ '<div style="position:relative;overflow:hidden;border-radius:12px"><video id="invvid" src="assets/'+key+'.mp4" autoplay muted loop playsinline style="width:100%;display:block"></video>'+
  '<div style="position:absolute;inset:18% 28%;border:3px dashed rgba(255,255,255,.85);border-radius:12px"></div></div>'+
  '<p id="invmsg3"></p><p style="text-align:center"><button id="invshot" class="ans">📸 Fényképezek!</button></p>';
  const start=Date.now();
  document.getElementById('invshot').onclick=e=>{e.stopPropagation();
   const t=(Date.now()-start)/1000;
   const q=t<2?'Tökéletes pillanat!':t<5?'Jó fénykép!':'Kicsit elmozdult, de megvan!';
-  document.getElementById('invmsg3').innerHTML=q+'<br>És nézd csak... ez egy <b>'+invSex+'</b> '+invAnimal[0].replace(/t$/,'')+'! '+(invSex==='hím'?'Most már a párját kell megtalálnunk.':'Most már a párját kell megtalálnunk.');
+  document.getElementById('invmsg3').innerHTML=q+'<br>És nézd csak... ez egy <b>'+invSex+'</b> '+(DISPLAY[key]||invAnimal[0])+'! Most már a párját kell megtalálnunk.';
   e.target.disabled=true;
   const savedAnimals=JSON.parse(localStorage.getItem('vadleso-photographed')||'[]');
-  savedAnimals.push({name:invAnimal[0],sex:invSex,continent:invCont,date:new Date().toISOString()});
+  savedAnimals.push({name:invAnimal[0],key:key,sex:invSex,continent:invCont,date:new Date().toISOString()});
   localStorage.setItem('vadleso-photographed',JSON.stringify(savedAnimals));
   setTimeout(()=>{document.getElementById('invest').style.display='none';
    curCont=[invCont,50,50];fillKnow();document.getElementById('know').classList.add('on');},3200);};}
