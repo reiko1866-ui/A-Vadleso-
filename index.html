@@ -65,7 +65,7 @@ button:active{transform:scale(.98)}
 .pill{background:rgba(244,236,214,.92);border:1px solid #d5aa59;border-radius:999px;padding:6px 13px;font-size:15px;font-weight:bold;color:#3d2c1c}
 #menugrid{position:absolute;left:14px;right:14px;bottom:calc(16px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;z-index:7}
 #menugrid button{border:1px solid #d5aa59;border-radius:15px;padding:15px 4px;font-family:Georgia,serif;font-size:16px;font-weight:bold;background:rgba(244,236,214,.94);color:#3d2c1c;box-shadow:0 5px 14px rgba(0,0,0,.35)}
-.hot{position:absolute;z-index:7;cursor:pointer;border-radius:14px}
+.hot{position:absolute;z-index:20;cursor:pointer;border-radius:14px}
 #toast{position:absolute;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:rgba(244,236,214,.95);border:1px solid #d5aa59;border-radius:999px;padding:9px 18px;font-size:17px;font-weight:bold;color:#3d2c1c;opacity:0;transition:opacity .4s;z-index:8;white-space:nowrap}
 #toast.on{opacity:1}
 #help{position:absolute;inset:0;z-index:9;background:rgba(20,16,10,.35);display:none}
@@ -181,7 +181,7 @@ button:active{transform:scale(.98)}
 </div></div></div>
 <div id="msg"></div>
 </div>
-<script>
+<div id="enc"><div id="encbook"><h2>📖 Állatok Enciklopédiája</h2><div id="enclist"></div><button id="encback">⬅️ Vissza az asztalhoz</button></div></div><script>
 const msg=document.getElementById('msg');
 let t;
 function show(text){msg.textContent=text;msg.style.display='block';clearTimeout(t);t=setTimeout(()=>msg.style.display='none',2600);}
@@ -208,7 +208,7 @@ bv.addEventListener('ended',()=>{document.getElementById('menu').classList.add('
 document.getElementById('handle').onclick=e=>{e.stopPropagation();
  document.getElementById('belepes').classList.add('on');bv.play().catch(()=>{});};
 const toast=document.getElementById('toast');let tt;
-document.querySelectorAll('.hot').forEach(h=>h.onclick=e=>{e.stopPropagation();
+document.querySelectorAll('.hot').forEach(h=>h.onpointerdown=e=>{e.stopPropagation();
  if(document.getElementById('mapview').classList.contains('on')||document.getElementById('letter').classList.contains('on'))return;
  if(h.dataset.t&&h.dataset.t.includes('Enciklopédiája')){document.getElementById('enc').classList.add('on');return;}
  if(h.dataset.t&&h.dataset.t.includes('Rezervátum')){startFly();return;}
@@ -303,5 +303,5 @@ document.getElementById('enclist').innerHTML=encAnimals.map(a=>'<div class="enca
 document.getElementById('encback').onclick=e=>{e.stopPropagation();document.getElementById('enc').classList.remove('on');};
 document.addEventListener('contextmenu',e=>e.preventDefault());
 </script>
-<div id="enc"><div id="encbook"><h2>📖 Állatok Enciklopédiája</h2><div id="enclist"></div><button id="encback">⬅️ Vissza az asztalhoz</button></div></div></body>
+</body>
 </html>
