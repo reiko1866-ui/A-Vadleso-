@@ -484,11 +484,16 @@ let invStep=0,invAnimal=null,invCont=null;
 function startInvest(){
  document.getElementById('invest').style.display='block';
  const conts2=Object.keys(pool);
+ const pair=findPair();
  const missions=[0,1,2].map(()=>{const c=conts2[Math.floor(Math.random()*conts2.length)];return{c,a:randomAnimal(c)};});
+ if(pair){const contAnimals=[animals[pair.continent]].concat((pool[pair.continent]||[]).map(p=>[p[0],p[1],[]]));
+  const found=contAnimals.find(a=>a[0]===pair.name);
+  if(found)missions[0]={c:pair.continent,a:randomAnimal(pair.continent),pair};}
+
  document.getElementById('invbody').innerHTML='<p><b>Az O.R.T. küldetései:</b> válassz egyet!</p>'+
-  missions.map((m,i)=>'<p><button class="ans ortmission" data-i="'+i+'">'+(i+1)+'. küldetés — '+m.c+'<br><small>'+ortMissions[i%ortMissions.length]+'</small></button></p>').join('');
+  missions.map((m,i)=>'<p><button class="ans ortmission" data-i="'+i+'">'+(i+1)+'. küldetés — '+m.c+'<br><small>'+(m.pair?'Párkeresés: a '+m.pair.name.replace(/t$/,'')+' '+(m.pair.need==='hím'?'hímjét':'nőstényét')+' keresd!':ortMissions[i%ortMissions.length])+'</small></button></p>').join('');
  document.querySelectorAll('.ortmission').forEach(btn=>btn.onclick=e=>{e.stopPropagation();
-  const m=missions[+btn.dataset.i];curMission=m;invCont=m.c;invAnimal=m.a;curAnimal=invAnimal;invStep=0;
+  const m=missions[+btn.dataset.i];curMission=m;pairTarget=m.pair||null;if(m.pair){invAnimal=[m.pair.name,'',[]];}invCont=m.c;invAnimal=m.a;curAnimal=invAnimal;invStep=0;
   invStory=invStories[Math.floor(Math.random()*invStories.length)];invRender();});}
 function invRender(){
  const b=document.getElementById('invbody');const a=invAnimal;
@@ -580,10 +585,19 @@ function invExtras(){
 
 }
 
+
+let pairTarget=null;
+function findPair(){
+ const saved=JSON.parse(localStorage.getItem('vadleso-photographed')||'[]');
+ const byName={};saved.forEach(p=>{(byName[p.name]=byName[p.name]||new Set()).add(p.sex);});
+ for(const name in byName){if(byName[name].size===1){
+  return{name,need:byName[name].has('hím')?'nőstény':'hím',
+   continent:(saved.find(p=>p.name===name)||{}).continent};}}
+ return null;}
 let invSex=null;
 function invPhoto(){
  const b=document.getElementById('invbody');
- invSex=Math.random()<0.5?'hím':'nőstény';
+ invSex=window._pairSecond?(invSex==='hím'?'nőstény':'hím'):(Math.random()<0.5?'hím':'nőstény');
  const key=clipKey(invAnimal[0]);
  b.innerHTML='<p><b>Ott van!</b> Mozog — most fényképezd le mozgás közben!</p>'+
  '<div style="position:relative;overflow:hidden;border-radius:12px"><video id="invvid" src="assets/'+key+'.mp4" autoplay muted loop playsinline style="width:100%;display:block"></video>'+
@@ -599,6 +613,10 @@ function invPhoto(){
   savedAnimals.push({name:invAnimal[0],key:key,sex:invSex,continent:invCont,date:new Date().toISOString()});
   localStorage.setItem('vadleso-photographed',JSON.stringify(savedAnimals));
   if(savedAnimals.length===15)setTimeout(()=>alert('15 állatot mentettél meg! A híred elterjedt — magánemberek jelentkeznek támogatóként az O.R.T.-nél.'),500);
+  if(!window._pairSecond){window._pairSecond=true;
+   document.getElementById('invmsg3').innerHTML+='<br>Várj... ott a párja is! Maradjunk itt, fényképezd le őt is!';
+   setTimeout(()=>invPhoto(),2600);return;}
+  window._pairSecond=false;
   setTimeout(()=>{document.getElementById('invest').style.display='none';
    curCont=[invCont,50,50];fillKnow();document.getElementById('know').classList.add('on');},3200);};}
 
