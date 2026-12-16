@@ -528,7 +528,7 @@ function invPhoto(){
  invSex=Math.random()<0.5?'hím':'nőstény';
  const img={'Afrika':'assets/homályos-afrika.jpg','Dél-Amerika':'assets/homályos-delamerika.jpg','Ázsia':'assets/homályos-azsia.jpg'}[invCont]||'assets/homályos.jpg';
  b.innerHTML='<p><b>Ott van!</b> A drón képe összeállt — most fényképezd le, mielőtt elmozdul!</p>'+
- '<div style="position:relative;overflow:hidden;border-radius:12px"><img id="invvid" src="'+img+'" style="width:100%;display:block;animation:invpan 7s ease-in-out infinite alternate">'+
+ (invAnimal[0].includes('zsiráf')?'<div style="position:relative;overflow:hidden;border-radius:12px"><video id="invvid" src="assets/zsiraf.mp4" autoplay muted loop playsinline style="width:100%;display:block"></video>':'<div style="position:relative;overflow:hidden;border-radius:12px"><img id="invvid" src="'+img+'" style="width:100%;display:block;animation:invpan 7s ease-in-out infinite alternate">')+
  '<div style="position:absolute;inset:18% 28%;border:3px dashed rgba(255,255,255,.85);border-radius:12px"></div></div>'+
  '<p id="invmsg3"></p><p style="text-align:center"><button id="invshot" class="ans">📸 Fényképezek!</button></p>';
  const start=Date.now();
