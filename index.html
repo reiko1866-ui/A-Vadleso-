@@ -422,7 +422,10 @@ encEl.addEventListener('pointerup',e=>{if(dragX===null)return;const dx=e.clientX
 let pageFlip=null;
 function buildFlip(){
  const imgs=['roka','elefant','panda','boleny','anakonda','kenguru'];
- let html='<div class="page" style="background:linear-gradient(135deg,#5a3d1e,#8a6238 60%,#6b4a26);color:#f4ecd6;text-align:center"><h2 style="margin-top:38%">Állatok<br>Enciklopédiája</h2></div>';
+ let html='';
+ JSON.parse(localStorage.getItem('vadleso-photographed')||'[]').forEach(p=>{
+  html+='<div class="page"><h3>'+p.name+'</h3><p style="text-align:center;font-size:40px">'+(p.sex==='hím'?'♂️':'♀️')+'</p><p>Kontinens: '+p.continent+'</p><p>Nem: '+p.sex+'</p><p><i>Lefényképezve az expedíción</i></p></div>';});
+ html+='<div class="page" style="background:linear-gradient(135deg,#5a3d1e,#8a6238 60%,#6b4a26);color:#f4ecd6;text-align:center"><h2 style="margin-top:38%">Állatok<br>Enciklopédiája</h2></div>';
  encAnimals.forEach((a,i)=>{
   html+='<div class="page"><h3>'+a[1]+'</h3><img src="assets/allat/'+imgs[i]+'.jpg?v=3"></div>';
   const saved=JSON.parse(localStorage.getItem('vadleso-enc')||'{}')[a[1]]||{};
@@ -528,7 +531,7 @@ function invPhoto(){
  invSex=Math.random()<0.5?'hím':'nőstény';
  const img={'Afrika':'assets/homályos-afrika.jpg','Dél-Amerika':'assets/homályos-delamerika.jpg','Ázsia':'assets/homályos-azsia.jpg'}[invCont]||'assets/homályos.jpg';
  b.innerHTML='<p><b>Ott van!</b> A drón képe összeállt — most fényképezd le, mielőtt elmozdul!</p>'+
- (invAnimal[0].includes('zsiráf')?'<div style="position:relative;overflow:hidden;border-radius:12px"><video id="invvid" src="assets/zsiraf.mp4" autoplay muted loop playsinline style="width:100%;display:block"></video>':'<div style="position:relative;overflow:hidden;border-radius:12px"><img id="invvid" src="'+img+'" style="width:100%;display:block;animation:invpan 7s ease-in-out infinite alternate">')+
+ (({'zsiráf':'zsiraf','medv':'medve','pand':'panda'}[Object.keys({'zsiráf':1,'medv':1,'pand':1}).find(k=>invAnimal[0].includes(k))]||'')?'<div style="position:relative;overflow:hidden;border-radius:12px"><video id="invvid" src="assets/'+({'zsiráf':'zsiraf','medv':'medve','pand':'panda'}[Object.keys({'zsiráf':1,'medv':1,'pand':1}).find(k=>invAnimal[0].includes(k))])+'.mp4" autoplay muted loop playsinline style="width:100%;display:block"></video>':'<div style="position:relative;overflow:hidden;border-radius:12px"><img id="invvid" src="'+img+'" style="width:100%;display:block;animation:invpan 7s ease-in-out infinite alternate">')+
  '<div style="position:absolute;inset:18% 28%;border:3px dashed rgba(255,255,255,.85);border-radius:12px"></div></div>'+
  '<p id="invmsg3"></p><p style="text-align:center"><button id="invshot" class="ans">📸 Fényképezek!</button></p>';
  const start=Date.now();
@@ -537,6 +540,9 @@ function invPhoto(){
   const q=t<2?'Tökéletes pillanat!':t<5?'Jó fénykép!':'Kicsit elmozdult, de megvan!';
   document.getElementById('invmsg3').innerHTML=q+'<br>És nézd csak... ez egy <b>'+invSex+'</b> '+invAnimal[0].replace(/t$/,'')+'! '+(invSex==='hím'?'Most már a párját kell megtalálnunk.':'Most már a párját kell megtalálnunk.');
   e.target.disabled=true;
+  const savedAnimals=JSON.parse(localStorage.getItem('vadleso-photographed')||'[]');
+  savedAnimals.push({name:invAnimal[0],sex:invSex,continent:invCont,date:new Date().toISOString()});
+  localStorage.setItem('vadleso-photographed',JSON.stringify(savedAnimals));
   setTimeout(()=>{document.getElementById('invest').style.display='none';
    curCont=[invCont,50,50];fillKnow();document.getElementById('know').classList.add('on');},3200);};}
 document.addEventListener('contextmenu',e=>e.preventDefault());
