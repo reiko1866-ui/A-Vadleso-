@@ -474,6 +474,12 @@ const invStories=[
  'A drón egy vízesés párájába repült, a kép darabokra esett.',
  'Valami eltakarta a napot a felvétel közepén — mintha szándékosan tenné.'];
 let invStory='';
+
+const ortMissions=[
+ 'Az O.R.T. jelentése szerint egy faj nyomai tűntek fel — derítsd ki, melyik!',
+ 'Sürgős üzenet az O.R.T.-től: mozgást észleltek, indulj nyomozni!',
+ 'Az O.R.T. új megbízást ad: keresd meg a következő túlélő fajt!',
+ 'Hír az O.R.T. központjából: valahol még él egy példány. Találd meg!'];
 let invStep=0,invAnimal=null,invCont=null;
 function startInvest(){
  const conts2=Object.keys(pool);invCont=conts2[Math.floor(Math.random()*conts2.length)];
@@ -482,7 +488,7 @@ function startInvest(){
 function invRender(){
  const b=document.getElementById('invbody');const a=invAnimal;
  const crumbs=[
-  '<p><b>Hír érkezett az O.R.T.-től:</b> '+invCont+' területén mozgást észleltek. Egy faj még él — de nem tudjuk, melyik.</p>',
+  '<p><b>'+ortMissions[Math.floor(Math.random()*ortMissions.length)]+'</b></p><p>'+invCont+' területén mozgást észleltek. Egy faj még él — de nem tudjuk, melyik.</p>',
   '<p><b>Homályos felvétel:</b></p><img src="assets/nyom/'+clipKey(invAnimal[0])+'-hom.jpg" style="width:100%;border-radius:10px;filter:blur(2px)"><p>A kamera csak egy árnyékot rögzített hajnalban. Valami mozog ott kint...</p>',
   '<p><b>Nyomok a földön:</b></p><p>'+(TRACKS[clipKey(invAnimal[0])]||'Friss nyomok vezetnek a sűrű felé.')+'</p><p>Melyik állat nyoma lehet?</p>',
   (clipKey(invAnimal[0])==='zsiraf'?'<p><b>Hangfelvétel:</b> figyelj csak... szinte semmit nem hallani. Ez is nyom: ez az állat csendben mozog.</p>':'<p><b>Hangfelvétel:</b> a mikrofon csak neszt és szelet rögzített, az állat hangja nem hallatszik tisztán. A nyom egyre frissebb.</p>'),
