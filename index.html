@@ -482,10 +482,8 @@ function invRender(){
     setTimeout(()=>{invStep++;invRender();},1100);}
    else btn.classList.add('bad');});
  }else{
-  b.innerHTML='<p style="text-align:center;font-size:44px">'+a[1]+'</p><p>A nyomok alapján egy <b>'+a[0]+'</b> keresünk '+invCont+' területén!</p><p style="text-align:center"><button id="invknow" class="ans">Mit is tudunk? ➡️</button></p>';
-  document.getElementById('invknow').onclick=e=>{e.stopPropagation();
-   document.getElementById('invest').style.display='none';
-   curCont=[invCont,50,50];fillKnow();document.getElementById('know').classList.add('on');};}
+  b.innerHTML='<p style="text-align:center;font-size:44px">'+a[1]+'</p><p>A nyomok alapján egy <b>'+a[0]+'</b> keresünk '+invCont+' területén!</p><p style="text-align:center"><button id="invknow" class="ans">Fényképezzük le! 📸</button></p>';
+  document.getElementById('invknow').onclick=e=>{e.stopPropagation();invPhoto();};}
 }
 document.getElementById('invest').addEventListener('pointerdown',e=>{
  if(e.target.id==='invest')document.getElementById('invest').style.display='none';});
@@ -509,6 +507,24 @@ function invExtras(){
      setTimeout(()=>{invStep++;invRender();},1200);}};
    lp.appendChild(d);});}
 }
+
+let invSex=null;
+function invPhoto(){
+ const b=document.getElementById('invbody');
+ invSex=Math.random()<0.5?'hím':'nőstény';
+ const img={'Afrika':'assets/homályos-afrika.jpg','Dél-Amerika':'assets/homályos-delamerika.jpg'}[invCont]||'assets/homályos.jpg';
+ b.innerHTML='<p>🎥 <b>Ott van!</b> A drón képe összeállt — most fényképezd le, mielőtt elmozdul!</p>'+
+ '<div style="position:relative;overflow:hidden;border-radius:12px"><img id="invvid" src="'+img+'" style="width:100%;display:block;transition:transform 6s linear;transform:scale(1.15) translateX(-3%)">'+
+ '<div style="position:absolute;inset:18% 28%;border:3px dashed rgba(255,255,255,.85);border-radius:12px"></div></div>'+
+ '<p id="invmsg3"></p><p style="text-align:center"><button id="invshot" class="ans">📸 Fényképezek!</button></p>';
+ const start=Date.now();
+ document.getElementById('invshot').onclick=e=>{e.stopPropagation();
+  const t=(Date.now()-start)/1000;
+  const q=t<2?'Tökéletes pillanat!':t<5?'Jó fénykép!':'Kicsit elmozdult, de megvan!';
+  document.getElementById('invmsg3').innerHTML=q+'<br>És nézd csak... ez egy <b>'+invSex+'</b> '+invAnimal[0].replace(/t$/,'')+'! '+(invSex==='hím'?'Most már a párját kell megtalálnunk.':'Most már a párját kell megtalálnunk.');
+  e.target.disabled=true;
+  setTimeout(()=>{document.getElementById('invest').style.display='none';
+   curCont=[invCont,50,50];fillKnow();document.getElementById('know').classList.add('on');},3200);};}
 document.addEventListener('contextmenu',e=>e.preventDefault());
 </script>
 </body>
