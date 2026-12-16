@@ -385,7 +385,7 @@ document.getElementById('encprev').onclick=e=>{e.stopPropagation();const leaf=do
 document.getElementById('encnext').onclick=e=>{e.stopPropagation();const leaf=document.getElementById('leaf');leaf.innerHTML=document.getElementById('encspread').innerHTML;leaf.className='';void leaf.offsetWidth;leaf.classList.add('turn');setTimeout(()=>{encPage=(encPage+1)%(encAnimals.length*2);encRender();},580);setTimeout(()=>{leaf.className='';},1200);};
 encRender();
 
-document.getElementById('encback').onclick=e=>{e.stopPropagation();document.getElementById('encbook').classList.remove('open');document.getElementById('pickbook').style.display='block';setTimeout(()=>document.getElementById('enc').classList.remove('on'),500);};
+document.getElementById('encback').onclick=e=>{e.stopPropagation();document.getElementById('encbook').classList.remove('open');document.getElementById('pickbook').style.display='block';document.getElementById('enc').style.backgroundImage="url('assets/asztal-konyv.jpg')";setTimeout(()=>document.getElementById('enc').classList.remove('on'),500);};
 
 let dragX=null;const encEl=document.getElementById('encbook');
 encEl.addEventListener('pointerdown',e=>{dragX=e.clientX;});
@@ -420,7 +420,7 @@ function buildFlip(){
 }
 
 document.getElementById('pickbook').onclick=e=>{e.stopPropagation();
- document.getElementById('pickbook').style.display='none';
+ document.getElementById('pickbook').style.display='none';document.getElementById('enc').style.backgroundImage="url('assets/asztal-konyv-nelkul.jpg')";
  document.getElementById('encbook').classList.add('open');};
 document.addEventListener('contextmenu',e=>e.preventDefault());
 </script>
