@@ -488,7 +488,7 @@ function startInvest(){
  document.getElementById('invbody').innerHTML='<p><b>Az O.R.T. küldetései:</b> válassz egyet!</p>'+
   missions.map((m,i)=>'<p><button class="ans ortmission" data-i="'+i+'">'+(i+1)+'. küldetés — '+m.c+'<br><small>'+ortMissions[i%ortMissions.length]+'</small></button></p>').join('');
  document.querySelectorAll('.ortmission').forEach(btn=>btn.onclick=e=>{e.stopPropagation();
-  const m=missions[+btn.dataset.i];invCont=m.c;invAnimal=m.a;curAnimal=invAnimal;invStep=0;
+  const m=missions[+btn.dataset.i];curMission=m;invCont=m.c;invAnimal=m.a;curAnimal=invAnimal;invStep=0;
   invStory=invStories[Math.floor(Math.random()*invStories.length)];invRender();});}
 function invRender(){
  const b=document.getElementById('invbody');const a=invAnimal;
@@ -564,6 +564,28 @@ function invPhoto(){
   if(savedAnimals.length===15)setTimeout(()=>alert('15 állatot mentettél meg! A híred elterjedt — magánemberek jelentkeznek támogatóként az O.R.T.-nél.'),500);
   setTimeout(()=>{document.getElementById('invest').style.display='none';
    curCont=[invCont,50,50];fillKnow();document.getElementById('know').classList.add('on');},3200);};}
+
+let curMission=null;
+function openNotebook(){
+ document.getElementById('invest').style.display='block';
+ const b=document.getElementById('invbody');
+ if(!curMission){b.innerHTML='<p>A jegyzetfüzet üres. Válassz küldetést az Expedíciók térképén!</p>';return;}
+ const locQ={'Afrika':['Milyen tájra utalnak a nyomok?','Szavanna, akácfákkal','Havas hegycsúcs','Sarkvidéki jégmező'],
+ 'Dél-Amerika':['Milyen tájra utalnak a nyomok?','Esőerdei folyópart','Sivatag','Tundra'],
+ 'Ázsia':['Milyen tájra utalnak a nyomok?','Bambuszerdő vagy magas hegy','Szavanna','Korallzátony'],
+ 'Európa':['Milyen tájra utalnak a nyomok?','Erdőszél és mező','Esőerdő','Sivatag'],
+ 'Észak-Amerika':['Milyen tájra utalnak a nyomok?','Erdő és folyópart','Bambuszerdő','Szavanna'],
+ 'Ausztrália':['Milyen tájra utalnak a nyomok?','Nyílt füves puszta','Havas táj','Esőerdei mocsár']}[curMission.c];
+ b.innerHTML='<p><b>A küldetés részletei</b></p><p>'+ortMissions[0]+'</p><p>Kontinens: <b>'+curMission.c+'</b></p>'+
+ '<p>'+locQ[0]+'</p>'+locQ.slice(1).map((o,i)=>'<p><button class="ans locans" data-ok="'+(i===0?1:0)+'">'+o+'</button></p>').join('')+
+ '<p id="locmsg"></p>';
+ document.querySelectorAll('.locans').forEach(btn=>btn.onclick=e=>{e.stopPropagation();
+  if(btn.dataset.ok==='1'){btn.classList.add('good');
+   document.getElementById('locmsg').innerHTML='Helyes! Ez a helyszín. <button class="ans" id="locgo">Indul a nyomozás ➡️</button>';
+   document.getElementById('locgo').onclick=ev=>{ev.stopPropagation();
+    invCont=curMission.c;invAnimal=curMission.a;curAnimal=invAnimal;invStep=0;
+    invStory=invStories[Math.floor(Math.random()*invStories.length)];invRender();};}
+  else btn.classList.add('bad');});}
 document.addEventListener('contextmenu',e=>e.preventDefault());
 </script>
 </body>
