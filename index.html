@@ -482,9 +482,14 @@ const ortMissions=[
  'Hír az O.R.T. központjából: valahol még él egy példány. Találd meg!'];
 let invStep=0,invAnimal=null,invCont=null;
 function startInvest(){
- const conts2=Object.keys(pool);invCont=conts2[Math.floor(Math.random()*conts2.length)];
- invAnimal=randomAnimal(invCont);curAnimal=invAnimal;invStep=0;invStory=invStories[Math.floor(Math.random()*invStories.length)];
- document.getElementById('invest').style.display='block';invRender();}
+ document.getElementById('invest').style.display='block';
+ const conts2=Object.keys(pool);
+ const missions=[0,1,2].map(()=>{const c=conts2[Math.floor(Math.random()*conts2.length)];return{c,a:randomAnimal(c)};});
+ document.getElementById('invbody').innerHTML='<p><b>Az O.R.T. küldetései:</b> válassz egyet!</p>'+
+  missions.map((m,i)=>'<p><button class="ans ortmission" data-i="'+i+'">'+(i+1)+'. küldetés — '+m.c+'<br><small>'+ortMissions[i%ortMissions.length]+'</small></button></p>').join('');
+ document.querySelectorAll('.ortmission').forEach(btn=>btn.onclick=e=>{e.stopPropagation();
+  const m=missions[+btn.dataset.i];invCont=m.c;invAnimal=m.a;curAnimal=invAnimal;invStep=0;
+  invStory=invStories[Math.floor(Math.random()*invStories.length)];invRender();});}
 function invRender(){
  const b=document.getElementById('invbody');const a=invAnimal;
  const crumbs=[
