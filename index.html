@@ -277,7 +277,7 @@ function startFly(){document.getElementById('know').classList.remove('on');
  document.getElementById('mapview').classList.remove('on');resetMap();
  document.getElementById('fly').classList.add('on');flyStep=0;playFly();}
 function playFly(){document.getElementById('flyq').classList.remove('on');
- fvid.src=flyVids[flyStep];fvid.currentTime=0;fvid.play().catch(()=>{});}
+ fvid.muted=true;fvid.src=flyVids[flyStep];fvid.load();fvid.oncanplay=()=>fvid.play().catch(()=>{});fvid.play().catch(()=>{});}
 fvid.addEventListener('ended',()=>{if(flyStep===0){flyStep=1;playFly();return;}
  document.getElementById('flytext').innerHTML='Itt jó lesz neki, '+flyPlaces[flyStep]+'?';
  document.getElementById('flymsg').textContent='';
