@@ -143,6 +143,11 @@ button:active{transform:scale(.98)}
 #encbook{transform:perspective(1400px) rotateX(4deg);transition:transform .8s ease}
 #leaf{transition:transform 1.15s cubic-bezier(.3,.65,.25,1)}
 #leaf.turn{transition:transform 1.15s cubic-bezier(.3,.65,.25,1)}
+
+.encpage input,#encspread input{background:transparent!important;border:none!important;border-bottom:2px dotted #8a6d3b!important;border-radius:0!important;box-shadow:none!important}
+#encsave{border:1px solid #8a6d3b;border-radius:999px;padding:10px 22px;font-family:Georgia,serif;font-size:16px;background:#efe3c2;color:#3d2c1c}
+.encnav button,#encback{padding:8px 14px;font-size:14px}
+#leaf{overflow:hidden;padding:14px}
 </style>
 </head>
 <body>
@@ -209,7 +214,7 @@ button:active{transform:scale(.98)}
 </div></div></div>
 <div id="msg"></div>
 </div>
-<div id="enc"><div id="encbook"><h2>📖 Állatok Enciklopédiája</h2><div id="encspread"></div><div id="leaf"></div><div class="encnav"><button id="encprev">⬅️ Előző oldal</button><button id="encnext">Következő oldal ➡️</button></div><button id="encback">⬅️ Vissza az asztalhoz</button></div></div><button id="skip">⏩ Ugrás az asztalhoz</button><script>
+<div id="enc"><div id="encbook"><h2>Állatok Enciklopédiája</h2><div id="encspread"></div><div id="leaf"></div><div class="encnav"><button id="encprev">⬅️ Előző oldal</button><button id="encnext">Következő oldal ➡️</button></div><button id="encback">⬅️ Vissza az asztalhoz</button></div></div><button id="skip">⏩ Ugrás az asztalhoz</button><script>
 const msg=document.getElementById('msg');
 let t;
 function show(text){msg.textContent=text;msg.style.display='block';clearTimeout(t);t=setTimeout(()=>msg.style.display='none',2600);}
@@ -360,8 +365,8 @@ function encRender(){const ai=Math.floor(encPage/2),a=encAnimals[ai];
    inp.value=correct[inp.dataset.f];all[a[1]][inp.dataset.f]=correct[inp.dataset.f];});
   localStorage.setItem('vadleso-enc',JSON.stringify(all));
   document.getElementById('encmsg').textContent=wrong?'Nem is így emlékszem rá. Ezt kijavítom.':'Így emlékszem rá, beírtam.';};}
-document.getElementById('encprev').onclick=e=>{e.stopPropagation();const leaf=document.getElementById('leaf');leaf.className='turnBack';void leaf.offsetWidth;leaf.classList.add('go');setTimeout(()=>{encPage=(encPage+encAnimals.length*2-1)%(encAnimals.length*2);encRender();},580);setTimeout(()=>{leaf.className='';},1200);};
-document.getElementById('encnext').onclick=e=>{e.stopPropagation();const leaf=document.getElementById('leaf');leaf.className='';void leaf.offsetWidth;leaf.classList.add('turn');setTimeout(()=>{encPage=(encPage+1)%(encAnimals.length*2);encRender();},580);setTimeout(()=>{leaf.className='';},1200);};
+document.getElementById('encprev').onclick=e=>{e.stopPropagation();const leaf=document.getElementById('leaf');leaf.innerHTML=document.getElementById('encspread').innerHTML;leaf.className='turnBack';void leaf.offsetWidth;leaf.classList.add('go');setTimeout(()=>{encPage=(encPage+encAnimals.length*2-1)%(encAnimals.length*2);encRender();},580);setTimeout(()=>{leaf.className='';},1200);};
+document.getElementById('encnext').onclick=e=>{e.stopPropagation();const leaf=document.getElementById('leaf');leaf.innerHTML=document.getElementById('encspread').innerHTML;leaf.className='';void leaf.offsetWidth;leaf.classList.add('turn');setTimeout(()=>{encPage=(encPage+1)%(encAnimals.length*2);encRender();},580);setTimeout(()=>{leaf.className='';},1200);};
 encRender();
 
 document.getElementById('encback').onclick=e=>{e.stopPropagation();document.getElementById('enc').classList.remove('on');};
