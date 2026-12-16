@@ -668,21 +668,20 @@ function travel(){
   document.getElementById('travelmsg').textContent=steps[Math.min(i-1,3)];
   if(i>=4){clearInterval(iv);setTimeout(arrival,900);}},1100);}
 
-const gearItems=[['terkep','🗺️ Térkép','Nélküle nem tudod, hova kell menni'],
-['kamera','📷 O.R.T. speciális kamera','Klónozás 20 méterről'],
-['tajolo','🧭 Iránytű','Égtájak, tájékozódás'],
-['elem','🔦 Zseblámpa','Éjszakai kereséshez'],
-['viz','💧 Kulacs','Hosszú útra'],
-['elemozsia','🥪 Elemózsia','Ha messze van a helyszín']];
+const gearItems=[['terkep','🗺️ Térkép',''],['zseblampa','🔦 Zseblámpa',''],['elem','🔋 Elem',''],
+['gyufa','🔥 Gyufa',''],['kovako','🪨 Kovakő',''],['kes','🔪 Kés',''],['kulacs','💧 Vizes kulacs',''],
+['csoki','🍫 Csoki',''],['kave','☕ Kávé',''],['fozolap','🍳 Főzőlap',''],['iranytu','🧭 Iránytű',''],
+['pluss','🧸 Plüssállat',''],['tavcso','🔭 Távcső',''],['napszemu','🕶️ Napszemüveg',''],['horgaszbot','🎣 Horgászbot',''],
+['konyv','📖 Könyv',''],['sip','📯 Síp',''],['esokabat','🧥 Esőkabát',''],['konzol','🎮 Játékkonzol','']];
 function openBackpack(){
  document.getElementById('invest').style.display='block';
  const packed=JSON.parse(localStorage.getItem('vadleso-backpack')||'[]');
- document.getElementById('invbody').innerHTML='<p><b>Felszerelés — pakold össze a hátizsákot!</b></p>'+
+ document.getElementById('invbody').innerHTML=''+'<p><b>Felszerelés — pakold össze a hátizsákot! ('+packed.length+'/5)</b></p>'+
   gearItems.map(g=>'<p><button class="ans gearbtn" data-id="'+g[0]+'">'+(packed.includes(g[0])?'✅ ':'⬜ ')+g[1]+'<br><small>'+g[2]+'</small></button></p>').join('')+
   '';
  document.querySelectorAll('.gearbtn').forEach(btn=>btn.onclick=e=>{e.stopPropagation();
   let p=JSON.parse(localStorage.getItem('vadleso-backpack')||'[]');
-  if(p.includes(btn.dataset.id))p=p.filter(x=>x!==btn.dataset.id);else p.push(btn.dataset.id);
+  if(p.includes(btn.dataset.id))p=p.filter(x=>x!==btn.dataset.id);else if(p.length<7)p.push(btn.dataset.id);
   localStorage.setItem('vadleso-backpack',JSON.stringify(p));openBackpack();});}
 
 function arrival(){
