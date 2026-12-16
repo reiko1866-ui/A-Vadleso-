@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Vadleső — Fajmentés</title>
+<style>
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body{margin:0;font-family:Georgia,serif;overflow:hidden;background:#22201c}
+#wrap{max-width:560px;margin:0 auto;height:100dvh;position:relative}
+#bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#shade{position:absolute;inset:0;background:linear-gradient(rgba(25,24,20,.30),rgba(25,24,20,0) 34%,rgba(25,24,20,0) 55%,rgba(18,17,14,.78))}
+#content{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:26px 22px calc(30px + env(safe-area-inset-bottom,0px))}
+#ort{background:rgba(24,42,26,.78);color:#ffe9a8;border:1px solid #d5aa59;border-radius:999px;padding:6px 16px;font-size:14px;letter-spacing:2px}
+h1{margin:26px 0 8px;font-size:58px;color:#f3e2b8;letter-spacing:2px;
+background:
+ repeating-linear-gradient(93deg,rgba(0,0,0,.16) 0 2px,transparent 2px 46px),
+ repeating-linear-gradient(0deg,rgba(255,235,190,.07) 0 3px,transparent 3px 9px),
+ linear-gradient(#8a6a42,#6e5230 45%,#5d4429);
+border:3px solid #4a3520;border-radius:10px;padding:14px 34px 18px;
+transform:rotate(-2.2deg);
+box-shadow:0 10px 24px rgba(0,0,0,.55),inset 0 2px 0 rgba(255,240,200,.25),inset 0 -6px 12px rgba(0,0,0,.45);
+text-shadow:0 2px 0 rgba(40,26,12,.9),0 -1px 0 rgba(255,240,200,.35);
+position:relative}
+h1::before,h1::after{content:'';position:absolute;top:10px;width:11px;height:11px;border-radius:50%;
+background:radial-gradient(circle at 35% 35%,#cfd4d8,#6a7076 60%,#3c4147);box-shadow:inset 0 0 3px rgba(0,0,0,.7)}
+h1::before{left:12px}h1::after{right:12px}
+#sub{color:#ffe9a8;font-size:20px;font-style:italic;text-shadow:0 2px 8px rgba(0,0,0,.7);text-align:center}
+#date{margin-top:10px;color:#fff;background:rgba(24,42,26,.66);border-radius:10px;padding:7px 14px;font-size:15px;text-align:center;line-height:1.45}
+.spacer{flex:1}
+button{width:100%;max-width:380px;border:0;border-radius:16px;padding:17px;font-family:Georgia,serif;font-size:21px;font-weight:bold;margin-top:11px;box-shadow:0 5px 16px rgba(0,0,0,.4)}
+button:active{transform:scale(.98)}
+#play{background:linear-gradient(#f7d774,#e0a83e);color:#4a3208;border:2px solid #fff2c4}
+.row{display:flex;gap:11px;width:100%;max-width:380px}
+#motto{margin-top:16px;color:#ffe9a8;font-style:italic;font-size:16px;text-shadow:0 2px 8px rgba(0,0,0,.8)}
+#compass{position:absolute;top:18px;right:18px;width:52px;height:52px;border-radius:50%;background:rgba(244,236,214,.92);border:2px solid #d5aa59;display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:0 4px 12px rgba(0,0,0,.35)}
+#msg{position:absolute;left:50%;bottom:38%;transform:translateX(-50%);background:rgba(24,42,26,.92);color:#ffe9a8;border:1px solid #d5aa59;border-radius:14px;padding:12px 18px;font-size:16px;display:none;text-align:center;max-width:86%}
+#intro{position:absolute;inset:0;background:#14120f;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity 1.6s}
+#intro.on{opacity:1;pointer-events:auto}
+#datumimg{width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.8s .5s}
+#intro.on #datumimg{opacity:1}
+#scenes{position:absolute;inset:0;display:none;background:#0d0c0a}
+#scenes.on{display:block}
+.scene{position:absolute;inset:0;opacity:0;transition:opacity 1.4s;pointer-events:none}
+.scene.on{opacity:1}
+.scene img{width:100%;height:100%;object-fit:cover}
+.cap{position:absolute;left:0;right:0;bottom:0;padding:56px 28px calc(34px + env(safe-area-inset-bottom,0px));color:#fff8e6;font-size:21px;line-height:1.55;text-align:center;background:linear-gradient(transparent,rgba(10,9,7,.88) 42%);text-shadow:0 2px 8px rgba(0,0,0,.8);opacity:0;transition:opacity 1.4s .7s}
+.scene.on .cap{opacity:1}
+#hiszen,#avadleso{position:absolute;left:0;right:0;top:16%;text-align:center;color:#fff8e6;font-size:34px;font-style:italic;text-shadow:0 3px 14px rgba(0,0,0,.75);opacity:0;transition:opacity 1.6s;pointer-events:none}
+#avadleso{font-size:56px;font-style:normal;font-weight:bold;letter-spacing:2px}
+#hiszen.on,#avadleso.on{opacity:1}
+#szlogen{position:absolute;left:50%;top:25%;transform:translateX(-50%);width:64%;max-width:340px;opacity:0;transition:opacity 1.8s;pointer-events:none}
+#szlogen.on{opacity:1}
+#szlogen video{width:100%;display:block;border-radius:10px;box-shadow:0 14px 34px rgba(0,0,0,.45)}
+#dron,#menu,#belepes,#mapview,#build,#fly{position:absolute;inset:0;display:none;background:#14120f;z-index:6}
+#dron.on,#menu.on,#belepes.on,#mapview.on,#build.on,#fly.on{display:block}
+#dv,#menu>img,#dronbg,#bv,#mapview>img,#bvid,#fvid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#dv{opacity:0;transition:opacity 1s}
+#dv.on{opacity:1}
+#dplay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:92px;height:92px;border-radius:50%;border:3px solid rgba(255,240,200,.9);background:rgba(30,24,14,.55);color:#ffe9a8;font-size:40px;z-index:7;cursor:pointer}
+#handle{position:absolute;left:8%;top:46%;width:22%;height:12%;z-index:7;cursor:pointer}
+#inside2{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,#ffe9b8,#c98f3d 55%,#5a3d16);opacity:0;transition:opacity 2s;pointer-events:none;z-index:8}
+#inside2.on{opacity:1}
+#bar{position:absolute;top:14px;left:14px;right:14px;display:flex;gap:8px;flex-wrap:wrap;z-index:7}
+.pill{background:rgba(244,236,214,.92);border:1px solid #d5aa59;border-radius:999px;padding:6px 13px;font-size:15px;font-weight:bold;color:#3d2c1c}
+#menugrid{position:absolute;left:14px;right:14px;bottom:calc(16px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;z-index:7}
+#menugrid button{border:1px solid #d5aa59;border-radius:15px;padding:15px 4px;font-family:Georgia,serif;font-size:16px;font-weight:bold;background:rgba(244,236,214,.94);color:#3d2c1c;box-shadow:0 5px 14px rgba(0,0,0,.35)}
+.hot{position:absolute;z-index:7;cursor:pointer;border-radius:14px}
+#toast{position:absolute;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:rgba(244,236,214,.95);border:1px solid #d5aa59;border-radius:999px;padding:9px 18px;font-size:17px;font-weight:bold;color:#3d2c1c;opacity:0;transition:opacity .4s;z-index:8;white-space:nowrap}
+#toast.on{opacity:1}
+#help{position:absolute;inset:0;z-index:9;background:rgba(20,16,10,.35);display:none}
+#help.on{display:block}
+.lab{position:absolute;transform:translate(-50%,-50%);background:rgba(244,236,214,.96);border:1px solid #d5aa59;border-radius:999px;padding:5px 12px;font-size:15px;font-weight:bold;color:#3d2c1c;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.35)}
+#helptext{position:absolute;left:50%;bottom:calc(70px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);text-align:center;color:#fff8e6;font-size:17px;text-shadow:0 2px 8px #000;width:92%}
+#helpok{margin-top:12px;border:1px solid #d5aa59;border-radius:999px;padding:11px 30px;font-family:Georgia,serif;font-size:17px;font-weight:bold;background:rgba(244,236,214,.97);color:#3d2c1c}
+#letter{position:absolute;inset:0;z-index:10;background:rgba(20,16,10,.55);display:none;align-items:center;justify-content:center;padding:20px}
+#letter.on{display:flex}
+#paper{background:#f4ecd6;border:1px solid #d5aa59;border-radius:8px;padding:24px 22px;max-width:440px;color:#3d2c1c;font-size:16px;line-height:1.55;box-shadow:0 18px 44px rgba(0,0,0,.5)}
+#paper p{margin:0 0 12px}
+#paper .sign{text-align:right;font-style:italic}
+#letterok{display:block;margin:6px auto 0;border:1px solid #d5aa59;border-radius:999px;padding:10px 28px;font-family:Georgia,serif;font-size:16px;font-weight:bold;background:#e8dcc3;color:#3d2c1c}
+#mapview{z-index:11}
+#mapback{position:absolute;z-index:12;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);border:1px solid #d5aa59;border-radius:999px;padding:11px 26px;font-family:Georgia,serif;font-size:16px;font-weight:bold;background:rgba(244,236,214,.96);color:#3d2c1c;z-index:8}
+#continents{position:absolute;inset:0;z-index:12;display:none}
+#continents.on{display:block}
+.cont{position:absolute;transform:translate(-50%,-50%);border:1px solid #d5aa59;border-radius:999px;padding:8px 16px;font-family:Georgia,serif;font-size:15px;font-weight:bold;background:rgba(244,236,214,.94);color:#3d2c1c;box-shadow:0 5px 14px rgba(0,0,0,.35);white-space:nowrap}
+#lens{position:absolute;left:19%;top:34%;transform:translate(-50%,-50%);width:92px;height:92px;border-radius:50%;border:5px solid #8a5a2b;background:rgba(255,250,230,.18);box-shadow:0 10px 26px rgba(0,0,0,.45),inset 0 0 0 3px rgba(213,170,89,.8);display:none;align-items:center;justify-content:center;font-size:34px;z-index:13;touch-action:none;cursor:grab}
+#lens.on{display:flex}
+#contlabel{position:absolute;left:50%;top:calc(18px + env(safe-area-inset-top,0px));transform:translateX(-50%);background:rgba(244,236,214,.96);border:1px solid #d5aa59;border-radius:999px;padding:9px 20px;font-size:17px;font-weight:bold;color:#3d2c1c;z-index:13;display:none;white-space:nowrap}
+#contlabel.on{display:block}
+#mapview.zoomed>img{transform:scale(2.1);transition:transform 1.6s}
+#mapview>img{transition:transform 1.6s}
+#zoommark{position:absolute;left:63%;top:44%;transform:translate(-50%,-50%);font-size:74px;color:#b03a2e;z-index:12;display:none;text-shadow:0 2px 6px rgba(0,0,0,.4)}
+#zoommark span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:30px}
+#zoommark.on{display:block}
+#knowtab{position:absolute;right:14px;bottom:calc(76px + env(safe-area-inset-bottom,0px));border:1px solid #d5aa59;border-radius:999px;padding:11px 20px;font-family:Georgia,serif;font-size:16px;font-weight:bold;background:rgba(244,236,214,.96);color:#3d2c1c;z-index:13;display:none}
+#knowtab.on{display:block}
+#know{position:absolute;inset:0;z-index:14;background:rgba(20,16,10,.55);display:none;align-items:center;justify-content:center;padding:20px}
+#know.on{display:flex}
+#knowpaper{background:#f4ecd6;border:1px solid #d5aa59;border-radius:8px;padding:22px;max-width:440px;color:#3d2c1c;font-size:16px;line-height:1.55}
+#knowpaper .ans{display:block;width:100%;margin:7px 0;border:1px solid #d5aa59;border-radius:999px;padding:10px;font-family:Georgia,serif;font-size:15px;background:#e8dcc3;color:#3d2c1c}
+#knowpaper .ans.good{background:#cfe3b8}
+#knowpaper .ans.bad{background:#eec9c0}
+#knowback{margin-top:10px;border:1px solid #d5aa59;border-radius:999px;padding:10px 24px;font-family:Georgia,serif;font-size:15px;font-weight:bold;background:#e8dcc3;color:#3d2c1c}
+#build{z-index:15}
+#buildq{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(20,16,10,.35);z-index:16}
+#buildq.on{display:flex}
+#buildpaper{background:#f4ecd6;border:1px solid #d5aa59;border-radius:8px;padding:22px;max-width:420px;width:100%;color:#3d2c1c;font-size:16px}
+#buildpaper .bans{display:block;width:100%;margin:8px 0;border:1px solid #d5aa59;border-radius:999px;padding:11px;font-family:Georgia,serif;font-size:16px;background:#e8dcc3;color:#3d2c1c}
+#buildpaper .bans.good{background:#cfe3b8}
+#buildpaper .bans.bad{background:#eec9c0}
+#buildback{position:absolute;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);border:1px solid #d5aa59;border-radius:999px;padding:11px 26px;font-family:Georgia,serif;font-size:16px;font-weight:bold;background:rgba(244,236,214,.96);color:#3d2c1c;z-index:16}
+#fly{z-index:15}
+#flyq{position:absolute;inset:0;display:none;align-items:flex-end;justify-content:center;padding:20px 20px calc(86px + env(safe-area-inset-bottom,0px));background:rgba(20,16,10,.25);z-index:16}
+#flyq.on{display:flex}
+#flypaper{background:#f4ecd6;border:1px solid #d5aa59;border-radius:8px;padding:20px;max-width:420px;width:100%;color:#3d2c1c;font-size:16px;text-align:center}
+#flypaper .fans{display:block;width:100%;margin:8px 0;border:1px solid #d5aa59;border-radius:999px;padding:11px;font-family:Georgia,serif;font-size:16px;background:#e8dcc3;color:#3d2c1c}
+</style>
+</head>
+<body>
+<div id="wrap">
+<img id="bg" src="assets/kep1.jpg" alt="">
+<div id="shade"></div>
+<div id="content">
+<div class="spacer"></div>
+</div>
+<div id="intro"><img id="datumimg" src="assets/kep2.jpg" alt=""></div>
+<div id="scenes"><div class="scene"><img src="assets/kep3.jpg" alt=""><div class="cap">Az emberiség szinte mindent kiirtott. Az erdők elnémultak, a folyók kiszáradtak, az állatok eltűntek.</div></div><div class="scene"><img src="assets/kep4.jpg" alt=""><div class="cap">2150-re már alig maradt belőlük. És az emberek végre megértették: ha az állatok elpusztulnak, velük együtt a világ is elvész.</div></div><div class="scene"><img src="assets/kep5.jpg" alt=""><div class="cap">A nemzetek összefogtak. Kéz a kézben, zászlók nélkül. Egyetlen célért: megmenteni minden fajt, ami még él a Földön.</div></div><div class="scene"><img src="assets/kep6.jpg" alt=""><div class="cap">Az O.R.T. vállalat szavát adta: minden állatért, ami a Földön van, megtesz mindent, hogy megmentsék az összes fajt.</div></div><div class="scene" id="lastscene"><img src="assets/kep7.jpg" alt=""><div class="cap" id="lastcap">Rád van most szükség.<br>Te vagy az utolsó reménysugár.</div><div id="hiszen">Hiszen te vagy</div><div id="avadleso">A Vadleső</div></div></div>
+
+<div id="dron"><img id="dronbg" src="assets/kep8.jpg" alt=""><video id="dv" src="assets/dron.mp4" muted playsinline preload="auto"></video>
+<button id="dplay">▶</button><div id="handle"></div><div id="inside2"></div></div>
+<div id="belepes"><video id="bv" src="assets/belepes.mp4" muted playsinline preload="auto"></video></div>
+<div id="menu"><img src="assets/kep9.jpg" alt="">
+<div class="hot" style="left:8%;top:16%;width:28%;height:50%" data-t="📖 Állatok Enciklopédiája — a könyvespolc"></div>
+<div class="hot" style="left:42%;top:12%;width:42%;height:50%" data-t="🏞️ Rezervátum — az ablak"></div>
+<div class="hot" style="left:78%;top:32%;width:22%;height:30%" data-t="🎒 Felszerelés — a hátizsák"></div>
+<div class="hot" style="left:22%;top:68%;width:52%;height:18%" data-t="🌍 Expedíciók — a térkép"></div>
+<div class="hot" style="left:26%;top:80%;width:36%;height:14%" data-t="🔍 Nyomozás — a jegyzetfüzet"></div>
+<div class="hot" style="left:24%;top:74%;width:14%;height:8%" data-t="🧭 Mentőprofil — az iránytű"></div>
+<div class="hot" style="left:60%;top:74%;width:16%;height:10%" data-t="🤝 Támogatók — a tea"></div>
+<div class="hot" id="envelope" style="left:12%;top:77%;width:20%;height:9%"></div>
+<div id="mapview"><img src="assets/kep10.jpg" alt=""><div id="magnifier" style="position:absolute;left:4%;top:27%;width:30%;height:15%;z-index:12;cursor:pointer"></div><div id="lens">🔍</div><div id="contlabel"></div>
+<div id="zoommark">◎<span>✕</span></div>
+<button id="knowtab">Mit is tudunk?</button>
+<div id="know"><div id="knowpaper">
+<p><b>Mit is tudunk?</b></p>
+<div id="knowbody"></div>
+<p id="knowmsg"></p>
+<button id="knowback">← Vissza a térképhez</button> <button id="buildgo" style="display:none">🏗️ Élőhely építése</button>
+</div></div>
+<div id="build"><video id="bvid" src="assets/elohely.mp4" muted playsinline preload="auto"></video>
+<div id="buildq"><div id="buildpaper"><p><b>Milyen élőhelyet készítsünk az anakondának?</b></p>
+<button class="bans">Hegyeset ⛰️</button>
+<button class="bans" data-ok="1">Mocsarasat 🌿</button>
+<button class="bans">Tavasat 🏞️</button>
+<p id="buildmsg"></p></div></div>
+<button id="buildback">← Vissza a térképhez</button></div>
+<div id="fly"><video id="fvid" muted playsinline preload="auto"></video>
+<div id="flyq"><div id="flypaper"><p id="flytext"></p>
+<button class="fans" id="flyyes">Itt jó lesz neki 👍</button>
+<button class="fans" id="flyno">Nem, repüljünk tovább ➡️</button>
+<p id="flymsg"></p></div></div></div>
+<button id="mapback">← Vissza az asztalhoz</button></div>
+<div id="toast"></div><div id="letter"><div id="paper">
+<p>Kedves Vadleső!</p>
+<p>Köszönöm szépen, hogy a játékommal játszol. Én készítettem neked ezt a világot, és most rád bízom.</p>
+<p>Az asztalon minden tárgynak funkciója van, koppints rájuk:</p>
+<p>📖 Könyvespolc — Állatok Enciklopédiája<br>
+🪟 Ablak — Rezervátum<br>
+🎒 Hátizsák — Felszerelés<br>
+🗺️ Térkép — Expedíciók<br>
+📓 Jegyzetfüzet — Nyomozás<br>
+🧭 Iránytű — Mentőprofil<br>
+☕ Tea — Támogatók</p>
+<p>Néhány tipp tőlem:</p>
+<p>• Ne siess: egy faj megmentése akár egy hét is lehet.<br>
+• Figyeld a főképernyőt... a világ lassan gyógyul körülötted.</p>
+<p>Őrizd a vadont, őrizd a csodát.</p>
+<p class="sign">— a készítő</p>
+<button id="letterok">Bezárás</button>
+</div></div></div>
+<div id="msg"></div>
+</div>
+<script>
+const msg=document.getElementById('msg');
+let t;
+function show(text){msg.textContent=text;msg.style.display='block';clearTimeout(t);t=setTimeout(()=>msg.style.display='none',2600);}
+let step=0;const scenesEl=document.getElementById('scenes');const sceneEls=[...document.querySelectorAll('.scene')];
+document.getElementById('wrap').onclick=()=>{
+ if(step===0){step=1;document.getElementById('intro').classList.add('on');return;}
+ if(step===1){step=2;document.getElementById('bg').style.display='none';document.getElementById('shade').style.display='none';document.getElementById('intro').classList.remove('on');scenesEl.classList.add('on');sceneEls[0].classList.add('on');return;}
+ const cur=step-2;
+ if(cur>=sceneEls.length-1){document.getElementById('dron').classList.add('on');step=99;return;}
+ if(cur<sceneEls.length-1){sceneEls[cur].classList.remove('on');sceneEls[cur+1].classList.add('on');step++;
+  if(cur+1===sceneEls.length-1){setTimeout(()=>{document.getElementById('lastcap').style.opacity='0';},4200);
+   setTimeout(()=>{document.getElementById('hiszen').classList.add('on');},5600);
+   setTimeout(()=>{document.getElementById('hiszen').classList.remove('on');},8600);
+   setTimeout(()=>{document.getElementById('avadleso').classList.add('on');},10200);
+   setTimeout(()=>{document.getElementById('dron').classList.add('on');step=99;},12200);}}
+};
+document.querySelectorAll('.row button').forEach(b=>b.onclick=()=>show(b.dataset.m));
+let arrived=false;const dv=document.getElementById('dv');
+dv.addEventListener('ended',()=>{arrived=true;});
+document.getElementById('dplay').onclick=e=>{e.stopPropagation();e.currentTarget.style.display='none';dv.classList.add('on');dv.play().catch(()=>{});};
+const bv=document.getElementById('bv');
+bv.addEventListener('ended',()=>{document.getElementById('menu').classList.add('on');
+ });
+document.getElementById('handle').onclick=e=>{e.stopPropagation();if(!arrived)return;
+ document.getElementById('belepes').classList.add('on');bv.play().catch(()=>{});};
+const toast=document.getElementById('toast');let tt;
+document.querySelectorAll('.hot').forEach(h=>h.onclick=e=>{e.stopPropagation();
+ if(document.getElementById('mapview').classList.contains('on')||document.getElementById('letter').classList.contains('on'))return;
+ if(h.dataset.t&&h.dataset.t.includes('Expedíciók')){document.getElementById('mapview').classList.add('on');return;}
+ toast.textContent=h.dataset.t;toast.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('on'),2200);});
+document.getElementById('envelope').onclick=e=>{e.stopPropagation();document.getElementById('letter').classList.add('on');};
+document.getElementById('letterok').onclick=e=>{e.stopPropagation();localStorage.setItem('vadleso-level','1');document.getElementById('letter').classList.remove('on');};
+document.getElementById('mapback').onclick=e=>{e.stopPropagation();e.preventDefault();document.getElementById('mapview').classList.remove('on');resetMap();};
+const lens=document.getElementById('lens'),clabel=document.getElementById('contlabel'),mapview=document.getElementById('mapview');
+const conts=[['Észak-Amerika',24,36],['Dél-Amerika',22,54],['Európa',63,42],['Afrika',54,56],['Ázsia',82,48],['Ausztrália',86,70]];
+let lensOn=false,dragging=false,curCont=null;
+function resetMap(){lens.classList.remove('on');clabel.classList.remove('on');mapview.classList.remove('zoomed');
+ document.getElementById('zoommark').classList.remove('on');document.getElementById('knowtab').classList.remove('on');
+ document.getElementById('know').classList.remove('on');lensOn=false;}
+function lensAt(x,y){const r=mapview.getBoundingClientRect();const px=(x-r.left)/r.width*100,py=(y-r.top)/r.height*100;
+ lens.style.left=Math.max(8,Math.min(92,px))+'%';lens.style.top=Math.max(8,Math.min(92,py))+'%';
+ let best=null,bd=1e9;conts.forEach(c=>{const d=(c[1]-px)**2+(c[2]-py)**2;if(d<bd){bd=d;best=c;}});
+ curCont=bd<900?best:null;
+ clabel.textContent=curCont?curCont[0]+' — koppints a választáshoz':'Mozgasd a nagyítót egy kontinens fölé';}
+document.getElementById('magnifier').onclick=e=>{e.stopPropagation();lensOn=true;lens.classList.add('on');clabel.classList.add('on');
+ const r=mapview.getBoundingClientRect();lensAt(r.left+r.width*.19,r.top+r.height*.34);};
+lens.addEventListener('pointerdown',e=>{dragging=true;lens.setPointerCapture(e.pointerId);e.stopPropagation();});
+lens.addEventListener('pointermove',e=>{if(dragging)lensAt(e.clientX,e.clientY);});
+lens.addEventListener('pointerup',e=>{dragging=false;
+ if(curCont){mapview.classList.add('zoomed');mapview.querySelector('img').style.transformOrigin=curCont[1]+'% '+curCont[2]+'%';
+  lens.classList.remove('on');clabel.textContent=curCont[0];
+  setTimeout(()=>{document.getElementById('zoommark').classList.add('on');document.getElementById('knowtab').classList.add('on');},1500);}});
+document.getElementById('knowtab').onclick=e=>{e.stopPropagation();fillKnow();document.getElementById('know').classList.add('on');};
+document.getElementById('knowback').onclick=e=>{e.stopPropagation();document.getElementById('know').classList.remove('on');};
+const animals={
+'Európa':['vörös rókát','🦊',[['Hol lakik a vörös róka, milyen közegben?',['Erdőszél és mező',1],['Sivatag közepe'],['Óceán mélye']],['Mit eszik a vörös róka?',['Egér, nyúl, madár',1],['Csak füvet'],['Halat a mélyből']],['Mikor vadászik a vörös róka?',['Délben'],['Alkonyatkor és éjjel',1],['Csak reggel']]]],
+'Afrika':['afrikai elefántot','🐘',[['Hol lakik az afrikai elefánt, milyen közegben?',['Szavanna és erdő',1],['Havas hegycsúcs'],['Tengerfenék']],['Mit eszik az afrikai elefánt?',['Füvet, levelet, gyümölcsöt',1],['Más állatokat'],['Halat']],['Mikor aktív az afrikai elefánt?',['Főleg nappal, hajnalban és este',1],['Csak éjfélkor'],['Csak délben a tűző napon']]]],
+'Ázsia':['óriáspandát','🐼',[['Hol lakik az óriáspanda, milyen közegben?',['Bambuszerdőben',1],['Sivatagban'],['Jégmezőn']],['Mit eszik az óriáspanda?',['Bambuszt',1],['Halat'],['Rovarokat']],['Mikor aktív az óriáspanda?',['Hajnalban és alkonyatkor',1],['Csak délben'],['Csak éjfélkor']]]],
+'Észak-Amerika':['amerikai bölényt','🦬',[['Hol lakik a bölény, milyen közegben?',['Prérin, füves pusztán',1],['Esőerdőben'],['Barlangban']],['Mit eszik a bölény?',['Füvet',1],['Más állatokat'],['Halat']],['Mikor aktív a bölény?',['Nappal legel',1],['Csak éjjel'],['Csak alkonyatkor']]]],
+'Dél-Amerika':['anakondát','🐍',[['Hol lakik az anakonda, milyen közegben?',['Esőerdei folyókban és mocsarakban',1],['Sivatagban'],['Havas hegyekben']],['Mit eszik az anakonda?',['Halat, madarat, emlősöket',1],['Csak leveleket'],['Csak rovarokat']],['Mikor vadászik az anakonda?',['Főleg éjjel',1],['Csak délben'],['Csak hajnalban']]]],
+'Ausztrália':['vörös óriáskengurut','🦘',[['Hol lakik a kenguru, milyen közegben?',['Nyílt füves területen',1],['Hómezőn'],['Mélytengerben']],['Mit eszik a kenguru?',['Füvet és leveleket',1],['Más állatokat'],['Halat']],['Mikor aktív a kenguru?',['Hajnalban és alkonyatkor',1],['Csak délben'],['Csak éjfélkor']]]]};
+let good=0;
+function fillKnow(){const a=animals[curCont?curCont[0]:'Európa']||animals['Európa'];good=0;
+ document.getElementById('knowmsg').textContent='';
+ let h='<p>A nyomok alapján egy <b>'+a[0]+'</b> keresünk. Válaszolj a kérdésekre, hogy szűkítsük a keresést!</p>';
+ a[2].forEach((q,i)=>{h+='<p>'+(i+1)+'. '+q[0]+'<br>';
+  q.slice(1).forEach(o=>{h+='<button class="ans"'+(o[1]?' data-ok="1"':'')+'>'+o[0]+'</button>';});
+  h+='</p>';});
+ document.getElementById('knowbody').innerHTML=h;
+ document.querySelectorAll('#know .ans').forEach(b=>b.onclick=e=>{e.stopPropagation();
+  if(b.classList.contains('good')||b.classList.contains('bad'))return;
+  if(b.dataset.ok){b.classList.add('good');good++;}else b.classList.add('bad');
+  document.getElementById('knowmsg').textContent=good>=3?'Ügyes! A kör szűkült — itt érdemes keresni. '+a[1]:'Jó nyomon jársz...';
+  if(good>=3){document.getElementById('knowmsg').textContent='Eleget tudunk. Építsünk élőhelyet!';
+   setTimeout(startFly,1600);}});}
+const bvid=document.getElementById('bvid');let bstep=0;
+document.getElementById('buildgo').onclick=e=>{e.stopPropagation();document.getElementById('know').classList.remove('on');
+ document.getElementById('build').classList.add('on');bstep=0;bvid.currentTime=0;bvid.play().catch(()=>{});};
+bvid.addEventListener('timeupdate',()=>{if(bstep===0&&bvid.currentTime>3){bstep=1;bvid.pause();
+ document.getElementById('buildq').classList.add('on');}});
+document.querySelectorAll('.bans').forEach(b=>b.onclick=e=>{e.stopPropagation();
+ if(b.dataset.ok){b.classList.add('good');document.getElementById('buildmsg').textContent='Helyes! Folytatódik az építés...';
+  setTimeout(()=>{document.getElementById('buildq').classList.remove('on');bvid.play().catch(()=>{});},1100);}
+ else{b.classList.add('bad');document.getElementById('buildmsg').textContent='Nem egészen... gondolj arra, hol lakik az anakonda!';}});
+bvid.addEventListener('ended',()=>{toast.textContent='🌿 Az élőhely elkészült!';toast.classList.add('on');
+ clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('on'),2600);});
+document.getElementById('buildback').onclick=e=>{e.stopPropagation();bvid.pause();document.getElementById('build').classList.remove('on');};
+const flyVids=['assets/ablak.mp4','assets/hegy.mp4','assets/mocsar.mp4','assets/sivatag.mp4'];
+const flyPlaces=['','a hegyekben','a mocsaras részen','a sivatagban'];
+const flyRight=2;let flyStep=0;const fvid=document.getElementById('fvid');
+function startFly(){document.getElementById('know').classList.remove('on');
+ document.getElementById('mapview').classList.remove('on');resetMap();
+ document.getElementById('fly').classList.add('on');flyStep=0;playFly();}
+function playFly(){document.getElementById('flyq').classList.remove('on');
+ fvid.src=flyVids[flyStep];fvid.currentTime=0;fvid.play().catch(()=>{});}
+fvid.addEventListener('ended',()=>{if(flyStep===0){flyStep=1;playFly();return;}
+ document.getElementById('flytext').innerHTML='Itt jó lesz neki, '+flyPlaces[flyStep]+'?';
+ document.getElementById('flymsg').textContent='';
+ document.getElementById('flyq').classList.add('on');});
+document.getElementById('flyyes').onclick=e=>{e.stopPropagation();
+ if(flyStep===flyRight){document.getElementById('flyq').classList.remove('on');
+  document.getElementById('fly').classList.remove('on');
+  document.getElementById('build').classList.add('on');bstep=99;bvid.currentTime=0;bvid.play().catch(()=>{});}
+ else document.getElementById('flymsg').textContent='Hm... az anakonda nem ide való. Nézzünk máshol!';};
+document.getElementById('flyno').onclick=e=>{e.stopPropagation();
+ if(flyStep===flyRight){document.getElementById('flymsg').textContent='Pedig ez pont jó lenne neki...';return;}
+ flyStep=flyStep>=3?1:flyStep+1;playFly();};
+document.addEventListener('contextmenu',e=>e.preventDefault());
+</script>
+</body>
+</html>
