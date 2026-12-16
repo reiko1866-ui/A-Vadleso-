@@ -446,10 +446,18 @@ document.getElementById('pickbook').onclick=e=>{e.stopPropagation();
 document.getElementById('enc').addEventListener('pointerdown',e=>{
  if(e.target.id==='enc'){document.getElementById('encback').click();}});
 
+
+const invStories=[
+ 'A drón neki repült egy ágnak, az objektív összetört.',
+ 'Vihar kerekedett, a drónt egy fa koronájába sodorta a szél.',
+ 'A kamera akkumulátora lemerült, csak töredékes képek maradtak.',
+ 'Sűrű köd szállt le, a felvétel darabokra esett szét.',
+ 'Egy madár nekirepült a drónnak, a kép szilánkokra tört.'];
+let invStory='';
 let invStep=0,invAnimal=null,invCont=null;
 function startInvest(){
  const conts2=Object.keys(pool);invCont=conts2[Math.floor(Math.random()*conts2.length)];
- invAnimal=randomAnimal(invCont);curAnimal=invAnimal;invStep=0;
+ invAnimal=randomAnimal(invCont);curAnimal=invAnimal;invStep=0;invStory=invStories[Math.floor(Math.random()*invStories.length)];
  document.getElementById('invest').style.display='block';invRender();}
 function invRender(){
  const b=document.getElementById('invbody');const a=invAnimal;
@@ -458,7 +466,7 @@ function invRender(){
   '<p>📷 <b>Homályos felvétel:</b></p><img src="assets/homályos.jpg" style="width:100%;border-radius:10px;filter:blur(1px)"><p>A kamera csak egy árnyékot rögzített hajnalban. Valami mozog ott kint...</p>',
   '<p>🐾 <b>Nyomok a földön:</b></p><img src="assets/labnyom.jpg" style="width:100%;border-radius:10px"><p>Friss lábnyomok vezetnek a sűrű felé. Melyik állat nyoma lehet?</p>',
   '<p>🔊 <b>Hangfelvétel:</b> éjszaka különös hangot rögzített a mikrofon.</p><p style="text-align:center"><button id="invsound" class="ans">▶️ Lejátszom a felvételt</button></p><p>A nyom egyre frissebb.</p>',
-  '<p>🎥 <b>Utolsó morzsa:</b> a drón messziről látta, de a kamerája meghibásodott — az objektív összetört. Rakd össze a képet a szilánkokból!</p><div id="lenspuzzle" style="position:relative;height:300px;border-radius:50%;overflow:hidden;border:6px solid #333;background:#111"></div><p id="invmsg2"></p>'];
+  '<p>🎥 <b>Utolsó morzsa:</b> a drón messziről látta. '+invStory+' Rakd össze a képet a szilánkokból!</p><div id="lenspuzzle" style="position:relative;height:300px;border-radius:50%;overflow:hidden;border:6px solid #333;background:#111"></div><p id="invmsg2"></p>'];
  if(invStep<5){
   let h=crumbs[invStep];
   if(invStep===2){h+='<p><button class="ans invans">Emlős nyoma</button><button class="ans invans">Madár nyoma</button><button class="ans invans">Hal nyoma</button></p><p id="invmsg"></p>';}
