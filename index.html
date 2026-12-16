@@ -499,7 +499,7 @@ function invRender(){
  const b=document.getElementById('invbody');const a=invAnimal;
  const crumbs=[
   '<p><b>'+ortMissions[Math.floor(Math.random()*ortMissions.length)]+'</b></p><p>'+invCont+' területén mozgást észleltek. Egy faj még él — de nem tudjuk, melyik.</p>',
-  '<p><b>Homályos felvétel:</b></p><img src="assets/nyom/'+clipKey(invAnimal[0])+'-hom.jpg" style="width:100%;border-radius:10px;filter:blur(2px)"><p>A kamera csak egy árnyékot rögzített hajnalban. Valami mozog ott kint...</p>',
+  '<p><b>Rácsatlakoztunk az ország vadkameráira...</b></p><p><b>Homályos felvétel az egyik kameráról:</b></p><img src="assets/nyom/'+clipKey(invAnimal[0])+'-hom.jpg" style="width:100%;border-radius:10px;filter:blur(2px)"><p>A kamera csak egy árnyékot rögzített hajnalban. Valami mozog ott kint...</p>',
   '<p><b>Nyomok a földön:</b></p><p>'+(TRACKS[clipKey(invAnimal[0])]||'Friss nyomok vezetnek a sűrű felé.')+'</p><p>Melyik állat nyoma lehet?</p>',
   (clipKey(invAnimal[0])==='zsiraf'?'<p><b>Hangfelvétel:</b> figyelj csak... szinte semmit nem hallani. Ez is nyom: ez az állat csendben mozog.</p>':'<p><b>Hangfelvétel:</b> a mikrofon csak neszt és szelet rögzített, az állat hangja nem hallatszik tisztán. A nyom egyre frissebb.</p>'),
   '<p><b>Utolsó morzsa:</b> a drón messziről látta. '+invStory+' Rakd össze a képet a szilánkokból!</p><div id="lenspuzzle" style="position:relative;height:300px;border-radius:50%;overflow:hidden;border:6px solid #333;background:#111"></div><p id="invmsg2"></p>'];
