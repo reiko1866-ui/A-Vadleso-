@@ -193,7 +193,7 @@ button:active{transform:scale(.98)}
 <div class="hot" style="left:26%;top:80%;width:36%;height:14%" data-t="Nyomozás — a jegyzetfüzet"></div>
 <div class="hot" style="left:24%;top:74%;width:14%;height:8%" data-t="🧭 Mentőprofil — az iránytű"></div>
 <div class="hot" style="left:60%;top:74%;width:16%;height:10%" data-t="🤝 Támogatók — a tea"></div>
-<div class="hot" id="envelope" style="left:12%;top:77%;width:20%;height:9%"></div>
+<button id="lookbtn" style="position:absolute;right:4%;top:6%;z-index:30;background:rgba(60,40,20,.85);color:#f4ecd6;border:2px solid #d5aa59;border-radius:999px;padding:8px 14px;font-size:15px">Nézzünk körbe</button><div class="hot" id="envelope" style="left:12%;top:77%;width:20%;height:9%"></div>
 <div id="mapview"><img src="assets/kep10.jpg" alt=""><div id="magnifier" style="position:absolute;left:4%;top:27%;width:30%;height:15%;z-index:12;cursor:pointer"></div><div id="lens">🔍</div><div id="contlabel"></div>
 <div id="zoommark">◎<span>✕</span></div>
 <button id="knowtab">Mit is tudunk?</button>
@@ -360,7 +360,7 @@ document.querySelectorAll('.bans').forEach(b=>b.onclick=e=>{e.stopPropagation();
  if(b.dataset.ok){b.classList.add('good');document.getElementById('buildmsg').textContent='Helyes! Folytatódik az építés...';
   setTimeout(()=>{document.getElementById('buildq').classList.remove('on');bvid.play().catch(()=>{});},1100);}
  else{b.classList.add('bad');document.getElementById('buildmsg').textContent='Nem egészen... gondolj arra, hol lakik az anakonda!';}});
-bvid.addEventListener('ended',()=>{toast.textContent='🌿 Az élőhely elkészült!';toast.classList.add('on');
+bvid.addEventListener('ended',()=>{document.getElementById('build').classList.remove('on');document.getElementById('invest').style.display='block';invRender();toast.textContent='Az élőhely elkészült!';toast.classList.add('on');
  clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('on'),2600);});
 document.getElementById('buildback').onclick=e=>{e.stopPropagation();bvid.pause();document.getElementById('build').classList.remove('on');};
 const flyVids=['assets/ablak.mp4','assets/hegy.mp4','assets/mocsar.mp4','assets/sivatag.mp4'];
@@ -494,7 +494,7 @@ function startInvest(){
   missions.map((m,i)=>'<p><button class="ans ortmission" data-i="'+i+'">'+(i+1)+'. küldetés — '+m.c+'<br><small>'+(m.pair?'Párkeresés: a '+m.pair.name.replace(/t$/,'')+' '+(m.pair.need==='hím'?'hímjét':'nőstényét')+' keresd!':ortMissions[i%ortMissions.length])+'</small></button></p>').join('');
  document.querySelectorAll('.ortmission').forEach(btn=>btn.onclick=e=>{e.stopPropagation();
   const m=missions[+btn.dataset.i];curMission=m;pairTarget=m.pair||null;if(m.pair){invAnimal=[m.pair.name,'',[]];}invCont=m.c;invAnimal=m.a;curAnimal=invAnimal;invStep=0;
-  invStory=invStories[Math.floor(Math.random()*invStories.length)];buildHabitatBase();});}
+  invStory=invStories[Math.floor(Math.random()*invStories.length)];document.getElementById('invest').style.display='none';startFly();});}
 function invRender(){
  const b=document.getElementById('invbody');const a=invAnimal;
  const crumbs=[
@@ -753,6 +753,19 @@ function habitatSteps(step){
  document.getElementById('invbody').innerHTML='<p><b>Élőhely-építés: '+st[0]+'</b> ('+(step+1)+'/3)</p><p>'+st[1]+'</p>'+
   st[2].map(o=>'<p><button class="ans habstep">'+o+'</button></p>').join('');
  document.querySelectorAll('.habstep').forEach(btn=>btn.onclick=e=>{e.stopPropagation();habitatSteps(step+1);});}
+
+function reserveTour(){
+ let ov=document.getElementById('tourov');
+ if(!ov){ov=document.createElement('div');ov.id='tourov';
+  ov.style.cssText='position:fixed;inset:0;z-index:60;background:#000;display:none';
+  ov.innerHTML='<video id="tourvid" src="assets/rezervatum-kor.mp4" autoplay muted playsinline style="width:100%;height:100%;object-fit:cover"></video>'+
+  '<button id="tourback" style="position:absolute;right:4%;top:5%;background:rgba(60,40,20,.9);color:#f4ecd6;border:2px solid #d5aa59;border-radius:999px;padding:10px 16px;font-size:16px">Drón visszahívása</button>';
+  document.body.appendChild(ov);
+  ov.querySelector('#tourback').onclick=e=>{e.stopPropagation();
+   ov.querySelector('#tourvid').pause();ov.style.display='none';};
+  ov.querySelector('#tourvid').addEventListener('ended',()=>{ov.style.display='none';});}
+ ov.style.display='block';const v=ov.querySelector('#tourvid');v.currentTime=0;v.play().catch(()=>{});}
+document.getElementById('lookbtn').addEventListener('pointerdown',e=>{e.stopPropagation();reserveTour();});
 document.addEventListener('contextmenu',e=>e.preventDefault());
 </script>
 </body>
