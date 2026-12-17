@@ -170,7 +170,7 @@ button:active{transform:scale(.98)}
 #invest h2{display:none}
 #invest .ans{background:transparent;border:none;border-bottom:2px dotted #6b4a26;border-radius:0;box-shadow:none;font-family:Georgia,serif;font-size:19px;color:#3d2c1c;padding:8px 4px}
 #invest img{border:3px solid #8a6d3b;box-shadow:0 8px 18px rgba(0,0,0,.35)}
-@keyframes invpan{from{transform:scale(1.18) translate(-3%,-1%)}to{transform:scale(1.18) translate(3%,2%)}}#skip{top:calc(12px + env(safe-area-inset-top,0px));bottom:auto;right:12px;width:44px;height:44px;padding:0;border-radius:50%;font-size:18px;background:rgba(244,236,214,.85)}#flipbook .page img{object-fit:cover!important;height:30vh!important}</style>
+@keyframes invpan{from{transform:scale(1.18) translate(-3%,-1%)}to{transform:scale(1.18) translate(3%,2%)}}#skip{top:calc(12px + env(safe-area-inset-top,0px));bottom:auto;right:12px;width:44px;height:44px;padding:0;border-radius:50%;font-size:18px;background:rgba(244,236,214,.85)}#flipbook .page img{object-fit:cover!important;height:30vh!important}*{ -webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}</style>
 </head>
 <body>
 <div id="wrap">
@@ -189,11 +189,11 @@ button:active{transform:scale(.98)}
 <div class="hot" style="left:6%;top:14%;width:24%;height:44%" data-t="📖 Állatok Enciklopédiája — a könyvespolc"></div>
 <div class="hot" style="left:38%;top:10%;width:34%;height:42%" data-t="🏞️ Rezervátum — az ablak"></div>
 <div class="hot" style="left:80%;top:34%;width:18%;height:26%" data-t="🎒 Felszerelés — a hátizsák"></div>
-<div class="hot" style="left:34%;top:60%;width:36%;height:12%" data-t="🌍 Expedíciók — a térkép"></div>
+<div class="hot" style="left:28%;top:56%;width:48%;height:18%" data-t="🌍 Expedíciók — a térkép"></div>
 <div class="hot" style="left:36%;top:82%;width:28%;height:12%" data-t="Nyomozás — a jegyzetfüzet"></div>
 <div class="hot" style="left:18%;top:72%;width:12%;height:8%" data-t="🧭 Mentőprofil — az iránytű"></div>
 <div class="hot" style="left:72%;top:74%;width:14%;height:9%" data-t="🤝 Támogatók — a tea"></div>
-<button id="lookbtn" style="position:absolute;right:4%;top:6%;z-index:30;background:rgba(60,40,20,.85);color:#f4ecd6;border:2px solid #d5aa59;border-radius:999px;padding:8px 14px;font-size:15px">Nézzünk körbe</button><div class="hot" id="envelope" style="left:8%;top:84%;width:18%;height:9%"></div>
+<button id="lookbtn" style="position:absolute;right:3%;top:3%;z-index:30;width:auto;background:rgba(60,40,20,.85);color:#f4ecd6;border:2px solid #d5aa59;border-radius:999px;padding:6px 12px;font-size:14px">Nézzünk körbe</button><div class="hot" id="envelope" style="left:8%;top:84%;width:18%;height:9%"></div>
 <div id="mapview"><img src="assets/kep10.jpg" alt=""><div id="magnifier" style="position:absolute;left:4%;top:27%;width:30%;height:15%;z-index:12;cursor:pointer"></div><div id="lens">🔍</div><div id="contlabel"></div>
 <div id="zoommark">◎<span>✕</span></div>
 <button id="knowtab">Mit is tudunk?</button>
@@ -280,7 +280,7 @@ document.getElementById('handle').onclick=e=>{e.stopPropagation();
  document.getElementById('belepes').classList.add('on');bv.play().catch(()=>{});};
 const toast=document.getElementById('toast');let tt;
 document.querySelectorAll('.hot').forEach(h=>h.onpointerdown=e=>{e.stopPropagation();
- if(document.getElementById('mapview').classList.contains('on')||document.getElementById('letter').classList.contains('on'))return;
+ if(document.getElementById('mapview').classList.contains('on')||document.getElementById('letter').classList.contains('on')||document.getElementById('fly').classList.contains('on')||document.getElementById('build').classList.contains('on')||(document.getElementById('tourov')&&document.getElementById('tourov').style.display==='block'))return;
  if(h.dataset.t&&h.dataset.t.includes('Enciklopédiája')){document.getElementById('enc').classList.add('on');buildFlip();return;}
  if(h.dataset.t&&h.dataset.t.includes('Rezervátum')){startFly();return;}
  if(h.dataset.t&&h.dataset.t.includes('Expedíciók')){document.getElementById('mapview').classList.add('on');return;}
@@ -310,6 +310,19 @@ lens.addEventListener('pointerup',e=>{dragging=false;
   lens.classList.remove('on');clabel.textContent=curCont[0];
   setTimeout(()=>{document.getElementById('zoommark').classList.add('on');document.getElementById('knowtab').classList.add('on');},1500);}});
 mapview.addEventListener('pointermove',e=>{if(lensOn&&dragging)lensAt(e.clientX,e.clientY);});
+
+mapview.addEventListener('pointerdown',e=>{
+ if(e.target.id==='mapback'||e.target.id==='knowtab')return;
+ e.preventDefault();lensOn=true;dragging=true;
+ lens.classList.add('on');clabel.classList.add('on');lensAt(e.clientX,e.clientY);});
+mapview.addEventListener('pointerup',e=>{
+ if(!lensOn)return;dragging=false;
+ if(curCont&&!mapview.classList.contains('zoomed')){
+  mapview.classList.add('zoomed');
+  mapview.querySelector('img').style.transformOrigin=curCont[1]+'% '+curCont[2]+'%';
+  lens.classList.remove('on');clabel.textContent=curCont[0];
+  setTimeout(()=>{document.getElementById('zoommark').classList.add('on');
+   document.getElementById('knowtab').classList.add('on');},1500);}});
 document.getElementById('knowtab').onclick=e=>{e.stopPropagation();fillKnow();document.getElementById('know').classList.add('on');};
 document.getElementById('knowback').onclick=e=>{e.stopPropagation();document.getElementById('know').classList.remove('on');};
 const animals={
@@ -761,12 +774,12 @@ function reserveTour(){
  if(!ov){ov=document.createElement('div');ov.id='tourov';
   ov.style.cssText='position:fixed;inset:0;z-index:60;background:#000;display:none';
   ov.innerHTML='<video id="tourvid" src="assets/rezervatum-kor.mp4" autoplay muted playsinline style="width:100%;height:100%;object-fit:cover"></video>'+
-  '<button id="tourback" style="position:absolute;right:4%;top:5%;background:rgba(60,40,20,.9);color:#f4ecd6;border:2px solid #d5aa59;border-radius:999px;padding:10px 16px;font-size:16px">Drón visszahívása</button>';
+  '<button id="tourback" style="position:absolute;right:3%;top:3%;width:auto;background:rgba(60,40,20,.9);color:#f4ecd6;border:2px solid #d5aa59;border-radius:999px;padding:6px 12px;font-size:14px">Drón visszahívása</button>';
   document.body.appendChild(ov);
   ov.querySelector('#tourback').onclick=e=>{e.stopPropagation();
-   ov.querySelector('#tourvid').pause();ov.style.display='none';};
-  ov.querySelector('#tourvid').addEventListener('ended',()=>{ov.style.display='none';});}
- ov.style.display='block';const v=ov.querySelector('#tourvid');v.currentTime=0;v.play().catch(()=>{});}
+   ov.querySelector('#tourvid').pause();ov.style.display='none';document.getElementById('lookbtn').style.display='';};
+  ov.querySelector('#tourvid').addEventListener('ended',()=>{ov.style.display='none';document.getElementById('lookbtn').style.display='';});}
+ ov.style.display='block';document.getElementById('lookbtn').style.display='none';const v=ov.querySelector('#tourvid');v.currentTime=0;v.play().catch(()=>{});}
 document.getElementById('lookbtn').addEventListener('pointerdown',e=>{e.stopPropagation();reserveTour();});
 document.addEventListener('contextmenu',e=>e.preventDefault());
 </script>
