@@ -285,6 +285,7 @@ document.querySelectorAll('.hot').forEach(h=>h.onpointerdown=e=>{e.stopPropagati
  if(h.dataset.t&&h.dataset.t.includes('Rezervátum')){startFly();return;}
  if(h.dataset.t&&h.dataset.t.includes('Expedíciók')){document.getElementById('mapview').classList.add('on');return;}
  if(h.dataset.t&&h.dataset.t.includes('Nyomozás')){startInvest();return;}
+ if(h.dataset.t&&h.dataset.t.includes('Felszerelés')){openBackpack();return;}
  toast.textContent=h.dataset.t;toast.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('on'),2200);});
 document.getElementById('envelope').onclick=e=>{e.stopPropagation();document.getElementById('letter').classList.add('on');};
 document.getElementById('letterok').onclick=e=>{e.stopPropagation();localStorage.setItem('vadleso-level','1');document.getElementById('letter').classList.remove('on');};
@@ -300,14 +301,15 @@ function lensAt(x,y){const r=mapview.getBoundingClientRect();const px=(x-r.left)
  let best=null,bd=1e9;conts.forEach(c=>{const d=(c[1]-px)**2+(c[2]-py)**2;if(d<bd){bd=d;best=c;}});
  curCont=bd<900?best:null;
  clabel.textContent=curCont?curCont[0]+' — koppints a választáshoz':'Mozgasd a nagyítót egy kontinens fölé';}
-document.getElementById('magnifier').onclick=e=>{e.stopPropagation();lensOn=true;lens.classList.add('on');clabel.classList.add('on');
+document.getElementById('magnifier').onpointerdown=e=>{e.preventDefault();e.stopPropagation();lensOn=true;lens.classList.add('on');clabel.classList.add('on');
  const r=mapview.getBoundingClientRect();lensAt(r.left+r.width*.19,r.top+r.height*.34);};
 lens.addEventListener('pointerdown',e=>{dragging=true;lens.setPointerCapture(e.pointerId);e.stopPropagation();});
-lens.addEventListener('pointermove',e=>{if(dragging)lensAt(e.clientX,e.clientY);});
+lens.addEventListener('pointermove',e=>{if(dragging){e.preventDefault();lensAt(e.clientX,e.clientY);}});
 lens.addEventListener('pointerup',e=>{dragging=false;
  if(curCont){mapview.classList.add('zoomed');mapview.querySelector('img').style.transformOrigin=curCont[1]+'% '+curCont[2]+'%';
   lens.classList.remove('on');clabel.textContent=curCont[0];
   setTimeout(()=>{document.getElementById('zoommark').classList.add('on');document.getElementById('knowtab').classList.add('on');},1500);}});
+mapview.addEventListener('pointermove',e=>{if(lensOn&&dragging)lensAt(e.clientX,e.clientY);});
 document.getElementById('knowtab').onclick=e=>{e.stopPropagation();fillKnow();document.getElementById('know').classList.add('on');};
 document.getElementById('knowback').onclick=e=>{e.stopPropagation();document.getElementById('know').classList.remove('on');};
 const animals={
