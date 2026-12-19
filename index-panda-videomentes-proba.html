@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Vadleső — Fajmentés</title>
+<style>
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body{margin:0;font-family:Georgia,serif;overflow:hidden;background:#22201c}
+#wrap{max-width:560px;margin:0 auto;height:100dvh;position:relative}
+#bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#shade{position:absolute;inset:0;background:linear-gradient(rgba(25,24,20,.30),rgba(25,24,20,0) 34%,rgba(25,24,20,0) 55%,rgba(18,17,14,.78))}
+#content{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:26px 22px calc(30px + env(safe-area-inset-bottom,0px))}
+#ort{background:rgba(24,42,26,.78);color:#ffe9a8;border:1px solid #d5aa59;border-radius:999px;padding:6px 16px;font-size:14px;letter-spacing:2px}
+h1{margin:26px 0 8px;font-size:58px;color:#f3e2b8;letter-spacing:2px;
+background:
+ repeating-linear-gradient(93deg,rgba(0,0,0,.16) 0 2px,transparent 2px 46px),
+ repeating-linear-gradient(0deg,rgba(255,235,190,.07) 0 3px,transparent 3px 9px),
+ linear-gradient(#8a6a42,#6e5230 45%,#5d4429);
+border:3px solid #4a3520;border-radius:10px;padding:14px 34px 18px;
+transform:rotate(-2.2deg);
+box-shadow:0 10px 24px rgba(0,0,0,.55),inset 0 2px 0 rgba(255,240,200,.25),inset 0 -6px 12px rgba(0,0,0,.45);
+text-shadow:0 2px 0 rgba(40,26,12,.9),0 -1px 0 rgba(255,240,200,.35);
+position:relative}
+h1::before,h1::after{content:'';position:absolute;top:10px;width:11px;height:11px;border-radius:50%;
+background:radial-gradient(circle at 35% 35%,#cfd4d8,#6a7076 60%,#3c4147);box-shadow:inset 0 0 3px rgba(0,0,0,.7)}
+h1::before{left:12px}h1::after{right:12px}
+#sub{color:#ffe9a8;font-size:20px;font-style:italic;text-shadow:0 2px 8px rgba(0,0,0,.7);text-align:center}
+#date{margin-top:10px;color:#fff;background:rgba(24,42,26,.66);border-radius:10px;padding:7px 14px;font-size:15px;text-align:center;line-height:1.45}
+.spacer{flex:1}
+button{width:100%;max-width:380px;border:0;border-radius:16px;padding:17px;font-family:Georgia,serif;font-size:21px;font-weight:bold;margin-top:11px;box-shadow:0 5px 16px rgba(0,0,0,.4)}
+button:active{transform:scale(.98)}
+#play{background:linear-gradient(#f7d774,#e0a83e);color:#4a3208;border:2px solid #fff2c4}
+.row{display:flex;gap:11px;width:100%;max-width:380px}
+#motto{margin-top:16px;color:#ffe9a8;font-style:italic;font-size:16px;text-shadow:0 2px 8px rgba(0,0,0,.8)}
+#compass{position:absolute;top:18px;right:18px;width:52px;height:52px;border-radius:50%;background:rgba(244,236,214,.92);border:2px solid #d5aa59;display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:0 4px 12px rgba(0,0,0,.35)}
+#msg{position:absolute;left:50%;bottom:38%;transform:translateX(-50%);background:rgba(24,42,26,.92);color:#ffe9a8;border:1px solid #d5aa59;border-radius:14px;padding:12px 18px;font-size:16px;display:none;text-align:center;max-width:86%}
+#intro{position:absolute;inset:0;background:#14120f;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity 1.6s}
+#intro.on{opacity:1;pointer-events:auto}
+#datumimg{width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.8s .5s}
+#intro.on #datumimg{opacity:1}
+#scenes{position:absolute;inset:0;display:none;background:#0d0c0a}
+#scenes.on{display:block}
+.scene{position:absolute;inset:0;opacity:0;transition:opacity 1.4s;pointer-events:none}
+.scene.on{opacity:1}
+.scene img{width:100%;height:100%;object-fit:cover}
+.cap{position:absolute;left:0;right:0;bottom:0;padding:56px 28px calc(34px + env(safe-area-inset-bottom,0px));color:#fff8e6;font-size:21px;line-height:1.55;text-align:center;background:linear-gradient(transparent,rgba(10,9,7,.88) 42%);text-shadow:0 2px 8px rgba(0,0,0,.8);opacity:0;transition:opacity 1.4s .7s}
+.scene.on .cap{opacity:1}
+#hiszen,#avadleso{position:absolute;left:0;right:0;top:16%;text-align:center;color:#fff8e6;font-size:34px;font-style:italic;text-shadow:0 3px 14px rgba(0,0,0,.75);opacity:0;transition:opacity 1.6s;pointer-events:none}
+#avadleso{font-size:56px;font-style:normal;font-weight:bold;letter-spacing:2px}
+#hiszen.on,#avadleso.on{opacity:1}
+#szlogen{position:absolute;left:50%;top:25%;transform:translateX(-50%);width:64%;max-width:340px;opacity:0;transition:opacity 1.8s;pointer-events:none}
+#szlogen.on{opacity:1}
+#szlogen video{width:100%;display:block;border-radius:10px;box-shadow:0 14px 34px rgba(0,0,0,.45)}
+#dron,#menu,#belepes,#mapview,#build,#fly{position:absolute;inset:0;display:none;background:#14120f;z-index:6}
+#dron.on,#menu.on,#belepes.on,#mapview.on,#build.on,#fly.on{display:block}
+#dv,#menu>img,#dronbg,#bv,#mapview>img,#bvid,#fvid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#dv{opacity:0;transition:opacity 1s}
+#dv.on{opacity:1}
+#dplay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:92px;height:92px;border-radius:50%;border:3px solid rgba(255,240,200,.9);background:rgba(30,24,14,.55);color:#ffe9a8;font-size:40px;z-index:7;cursor:pointer}
+#handle{position:absolute;left:8%;top:46%;width:22%;height:12%;z-index:7;cursor:pointer}
+#inside2{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,#ffe9b8,#c98f3d 55%,#5a3d16);opacity:0;transition:opacity 2s;pointer-events:none;z-index:8}
+#inside2.on{opacity:1}
+#bar{position:absolute;top:14px;left:14px;right:14px;display:flex;gap:8px;flex-wrap:wrap;z-index:7}
+.pill{background:rgba(244,236,214,.92);border:1px solid #d5aa59;border-radius:999px;padding:6px 13px;font-size:15px;font-weight:bold;color:#3d2c1c}
+#menugrid{position:absolute;left:14px;right:14px;bottom:calc(16px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;z-index:7}
+#menugrid button{border:1px solid #d5aa59;border-radius:15px;padding:15px 4px;font-family:Georgia,serif;font-size:16px;font-weight:bold;background:rgba(244,236,214,.94);color:#3d2c1c;box-shadow:0 5px 14px rgba(0,0,0,.35)}
+.hot{position:absolute;z-index:20;cursor:pointer;border-radius:14px}
+#toast{position:absolute;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:rgba(244,236,214,.95);border:1px solid #d5aa59;border-radius:999px;padding:9px 18px;font-size:17px;font-weight:bold;color:#3d2c1c;opacity:0;transition:opacity .4s;z-index:8;white-space:nowrap}
+#toast.on{opacity:1}
+#help{position:absolute;inset:0;z-index:9;background:rgba(20,16,10,.35);display:none}
+#help.on{display:block}
+.lab{position:absolute;transform:translate(-50%,-50%);background:rgba(244,236,214,.96);border:1px solid #d5aa59;border-radius:999px;padding:5px 12px;font-size:15px;font-weight:bold;color:#3d2c1c;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.35)}
+#helptext{position:absolute;left:50%;bottom:calc(70px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);text-align:center;color:#fff8e6;font-size:17px;text-shadow:0 2px 8px #000;width:92%}
+#helpok{margin-top:12px;border:1px solid #d5aa59;border-radius:999px;padding:11px 30px;font-family:Georgia,serif;font-size:17px;font-weight:bold;background:rgba(244,236,214,.97);color:#3d2c1c}
+#letter{position:absolute;inset:0;z-index:10;background:rgba(20,16,10,.55);display:none;align-items:center;justify-content:center;padding:20px}
+#letter.on{display:flex}
+#paper{background:#f4ecd6;border:1px solid #d5aa59;border-radius:8px;padding:24px 22px;max-width:440px;color:#3d2c1c;font-size:16px;line-height:1.55;box-shadow:0 18px 44px rgba(0,0,0,.5)}
+#paper p{margin:0 0 12px}
+#paper .sign{text-align:right;font-style:italic}
+#letterok{display:block;margin:6px auto 0;border:1px solid #d5aa59;border-radius:999px;padding:10px 28px;font-family:Georgia,serif;font-size:16px;font-weight:bold;background:#e8dcc3;color:#3d2c1c}
+#mapview{z-index:11}
+#mapback{position:absolute;z-index:12;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);border:1px solid #d5aa59;border-radius:999px;padding:11px 26px;font-family:Georgia,serif;font-size:16px;font-weight:bold;background:rgba(244,236,214,.96);color:#3d2c1c;z-index:8}
+#continents{position:absolute;inset:0;z-index:12;display:none}
+#continents.on{display:block}
+.cont{position:absolute;transform:translate(-50%,-50%);border:1px solid #d5aa59;border-radius:999px;padding:8px 16px;font-family:Georgia,serif;font-size:15px;font-weight:bold;background:rgba(244,236,214,.94);color:#3d2c1c;box-shadow:0 5px 14px rgba(0,0,0,.35);white-space:nowrap}
+#lens{position:absolute;left:19%;top:34%;transform:translate(-50%,-50%);width:92px;height:92px;border-radius:50%;border:5px solid #8a5a2b;background:rgba(255,250,230,.18);box-shadow:0 10px 26px rgba(0,0,0,.45),inset 0 0 0 3px rgba(213,170,89,.8);display:none;align-items:center;justify-content:center;font-size:34px;z-index:13;touch-action:none;cursor:grab}
+#lens.on{display:flex}
+#contlabel{position:absolute;left:50%;top:calc(18px + env(safe-area-inset-top,0px));transform:translateX(-50%);background:rgba(244,236,214,.96);border:1px solid #d5aa59;border-radius:999px;padding:9px 20px;font-size:17px;font-weight:bold;color:#3d2c1c;z-index:13;display:none;white-space:nowrap}
+#contlabel.on{display:block}
+#mapview.zoomed>img{transform:scale(2.1);transition:transform 1.6s}
+#mapview>img{transition:transform 1.6s}
+#zoommark{position:absolute;left:63%;top:44%;transform:translate(-50%,-50%);font-size:74px;color:#b03a2e;z-index:12;display:none;text-shadow:0 2px 6px rgba(0,0,0,.4)}
+#zoommark span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:30px}
+#zoommark.on{display:block}
+#knowtab{position:absolute;right:14px;bottom:calc(76px + env(safe-area-inset-bottom,0px));border:1px solid #d5aa59;border-radius:999px;padding:11px 20px;font-family:Georgia,serif;font-size:16px;font-weight:bold;background:rgba(244,236,214,.96);color:#3d2c1c;z-index:13;display:none}
+#knowtab.on{display:block}
+#know{position:absolute;inset:0;z-index:14;background:rgba(20,16,10,.55);display:none;align-items:center;justify-content:center;padding:20px}
+#know.on{display:flex}
+#knowpaper{background:#f4ecd6;border:1px solid #d5aa59;border-radius:8px;padding:22px;max-width:440px;color:#3d2c1c;font-size:16px;line-height:1.55}
+#knowpaper .ans{display:block;width:100%;margin:7px 0;border:1px solid #d5aa59;border-radius:999px;padding:10px;font-family:Georgia,serif;font-size:15px;background:#e8dcc3;color:#3d2c1c}
+#knowpaper .ans.good{background:#cfe3b8}
+#knowpaper .ans.bad{background:#eec9c0}
+#knowback{margin-top:10px;border:1px solid #d5aa59;border-radius:999px;padding:10px 24px;font-family:Georgia,serif;font-size:15px;font-weight:bold;background:#e8dcc3;color:#3d2c1c}
+#build{z-index:15}
+#buildq{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(20,16,10,.35);z-index:16}
+#buildq.on{display:flex}
+#buildpaper{background:#f4ecd6;border:1px solid #d5aa59;border-radius:8px;padding:22px;max-width:420px;width:100%;color:#3d2c1c;font-size:16px}
+#buildpaper .bans{display:block;width:100%;margin:8px 0;border:1px solid #d5aa59;border-radius:999px;padding:11px;font-family:Georgia,serif;font-size:16px;background:#e8dcc3;color:#3d2c1c}
+#buildpaper .bans.good{background:#cfe3b8}
+#buildpaper .bans.bad{background:#eec9c0}
+#buildback{position:absolute;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);border:1px solid #d5aa59;border-radius:999px;padding:11px 26px;font-family:Georgia,serif;font-size:16px;font-weight:bold;background:rgba(244,236,214,.96);color:#3d2c1c;z-index:16}
+#fly{z-index:15}
+#flyq{position:absolute;inset:0;display:none;align-items:flex-end;justify-content:center;padding:20px 20px calc(86px + env(safe-area-inset-bottom,0px));background:rgba(20,16,10,.25);z-index:16}
+#flyq.on{display:flex}
+#flypaper{background:#f4ecd6;border:1px solid #d5aa59;border-radius:8px;padding:20px;max-width:420px;width:100%;color:#3d2c1c;font-size:16px;text-align:center}
+#flypaper .fans{display:block;width:100%;margin:8px 0;border:1px solid #d5aa59;border-radius:999px;padding:11px;font-family:Georgia,serif;font-size:16px;background:#e8dcc3;color:#3d2c1c}
+#enc{position:absolute;inset:0;display:none;background:rgba(20,16,10,.88);z-index:18;padding:16px;overflow:auto}#enc.on{display:block}#encbook{background:#f4ecd6;border:2px solid #d5aa59;border-radius:10px;padding:20px;max-width:480px;margin:0 auto;color:#3d2c1c}#encbook h2{text-align:center;margin:4px 0 14px}.encard{border:1px solid #d5aa59;border-radius:8px;padding:12px;margin:10px 0;background:#efe3c2}.encard b{font-size:18px}.encard p{margin:4px 0;font-size:15px}#encback{display:block;margin:14px auto 4px;border:1px solid #d5aa59;border-radius:999px;padding:11px 26px;font-family:Georgia,serif;font-size:16px;background:#e8dcc3;color:#3d2c1c}#skip{position:absolute;right:14px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:30;border:1px solid #d5aa59;border-radius:999px;padding:10px 18px;font-family:Georgia,serif;font-size:15px;background:rgba(244,236,214,.94);color:#3d2c1c;display:none}#skip.on{display:block}
+#encbook{background:linear-gradient(90deg,#e8dcc3,#f7f0da 48%,#d9c9a3 50%,#f7f0da 52%,#e8dcc3);border:2px solid #8a6d3b;border-radius:6px 14px 14px 6px;padding:18px;max-width:560px;margin:0 auto;color:#3d2c1c;box-shadow:0 14px 34px rgba(0,0,0,.5)}
+#encspread{display:flex;gap:18px}.encpage{flex:1}.encpage.left{text-align:center;border-right:1px solid #c9b183;padding-right:14px}
+.encpage .big{font-size:84px;line-height:1.2}.encpage h3{font-size:22px;margin:8px 0 4px}.encpage p{font-size:15px;margin:8px 0;text-align:left}
+.encnav{display:flex;justify-content:space-between;margin-top:14px}.encnav button{border:1px solid #8a6d3b;border-radius:999px;padding:9px 18px;font-family:Georgia,serif;font-size:15px;background:#efe3c2;color:#3d2c1c}
+.encpage input{width:58%;border:none;border-bottom:2px dotted #8a6d3b;background:transparent;font-family:Georgia,serif;font-size:15px;color:#3d2c1c;padding:2px}.encpage input:focus{outline:none;border-bottom-color:#3d2c1c}#encmsg{font-style:italic;min-height:20px}
+#enc{background:rgba(20,16,10,.92)}
+#encbook{background:linear-gradient(90deg,#6b4a26,#8a6238 3%,#e8dcc3 6%,#f7f0da 48%,#cbb384 50%,#f7f0da 52%,#e8dcc3 94%,#8a6238 97%,#6b4a26);border:3px solid #4a3319;border-radius:8px 18px 18px 8px;box-shadow:0 20px 44px rgba(0,0,0,.65),inset 0 0 40px rgba(138,109,59,.35)}
+#encspread{perspective:1200px;min-height:320px}
+.encpage{background:radial-gradient(ellipse at center,rgba(255,252,240,.6),rgba(232,220,195,.25));border-radius:4px;padding:10px}
+.encpage.left{border-right:2px solid rgba(138,109,59,.5)}
+@keyframes lapozJobb{0%{transform:rotateY(0)}50%{transform:rotateY(-70deg) translateX(-8px)}100%{transform:rotateY(0)}}
+@keyframes lapozBal{0%{transform:rotateY(0)}50%{transform:rotateY(70deg) translateX(8px)}100%{transform:rotateY(0)}}
+#encspread.flipR{animation:lapozJobb .55s ease;transform-origin:left center}
+#encspread.flipL{animation:lapozBal .55s ease;transform-origin:right center}
+
+#encspread{position:relative;perspective:1600px}
+#leaf{position:absolute;top:0;bottom:0;left:50%;width:50%;transform-origin:left center;transform:rotateY(0deg);background:linear-gradient(90deg,rgba(120,90,50,.55),#f7f0da 18%,#efe3c2 70%,#d9c9a3);border-radius:0 8px 8px 0;box-shadow:-18px 0 28px rgba(0,0,0,.35);opacity:0;pointer-events:none;z-index:5;backface-visibility:hidden}
+#leaf.turn{opacity:1;transition:transform .9s cubic-bezier(.25,.7,.3,1);transform:rotateY(-178deg)}
+#leaf.turnBack{left:0;transform-origin:right center;transform:rotateY(0deg);background:linear-gradient(-90deg,rgba(120,90,50,.55),#f7f0da 18%,#efe3c2 70%,#d9c9a3);border-radius:8px 0 0 8px;box-shadow:18px 0 28px rgba(0,0,0,.35)}
+#leaf.turnBack.go{opacity:1;transition:transform .9s cubic-bezier(.25,.7,.3,1);transform:rotateY(178deg)}
+
+#encspread{touch-action:pan-y}
+#leaf{background:linear-gradient(100deg,rgba(90,65,35,.65) 0%,#f7f0da 22%,#fffdf4 45%,#e8dcc3 75%,#c9b183 100%);box-shadow:-24px 6px 34px rgba(0,0,0,.45)}
+
+#encbook{transform:perspective(1400px) rotateX(4deg);transition:transform .8s ease}
+#leaf{transition:transform 1.15s cubic-bezier(.3,.65,.25,1)}
+#leaf.turn{transition:transform 1.15s cubic-bezier(.3,.65,.25,1)}
+
+.encpage input,#encspread input{background:transparent!important;border:none!important;border-bottom:2px dotted #8a6d3b!important;border-radius:0!important;box-shadow:none!important}
+#encsave{border:1px solid #8a6d3b;border-radius:999px;padding:10px 22px;font-family:Georgia,serif;font-size:16px;background:#efe3c2;color:#3d2c1c}
+.encnav button,#encback{padding:8px 14px;font-size:14px}
+#leaf{overflow:hidden;padding:14px}
+#encbook{height:82vh;display:flex;flex-direction:column}#encspread{flex:1;overflow:hidden}#encspread img{height:52vh!important;object-fit:cover}
+#enc{background:rgba(20,16,10,.35);padding:8vh 6vw}
+#encbook{max-width:400px;height:74vh;border-right:14px solid #4a3319;border-radius:14px 4px 4px 14px;background:linear-gradient(-90deg,#6b4a26,#8a6238 4%,#e8dcc3 8%,#f7f0da 60%,#efe3c2)}
+#leaf{left:0;width:100%;transform-origin:right center;border-radius:14px 4px 4px 14px}
+#leaf.turn{transform:rotateY(178deg)}
+#leaf.turnBack{left:0;transform-origin:right center}
+#leaf.turnBack.go{transform:rotateY(178deg)}
+#enc{padding:14vh 10vw}#encbook{max-width:340px;height:66vh}#encspread img{height:36vh!important;object-fit:contain!important;background:#e8dcc3}#enc{padding:26vh 8vw 4vh;align-items:flex-end}#encbook{transform:perspective(1100px) rotateX(32deg);transform-origin:center bottom;box-shadow:0 34px 44px rgba(0,0,0,.6)}#encspread img{height:30vh!important}
+#flipbook{margin:0 auto}
+#flipbook .page{background:linear-gradient(90deg,#e8dcc3,#f7f0da 70%,#efe3c2);padding:16px;overflow:hidden;color:#3d2c1c}
+#flipbook .page img{width:100%;height:34vh;object-fit:contain;border:3px solid #8a6d3b;border-radius:6px;background:#e8dcc3}
+#flipbook .page h3{text-align:center}
+#enc{background:url('assets/asztal-konyv.jpg') center/cover no-repeat}
+#encbook{transition:transform 1s ease,opacity .6s ease;transform:perspective(1100px) rotateX(32deg) scale(.72);opacity:0;pointer-events:none}
+#encbook.open{transform:perspective(1100px) rotateX(18deg) scale(1);opacity:1;pointer-events:auto}
+#pickbook{position:absolute;left:30%;top:38%;width:42%;height:20%;z-index:25;cursor:pointer}
+#encbook{border-right:none;border-left:14px solid #4a3319;border-radius:4px 14px 14px 4px;background:linear-gradient(90deg,#6b4a26,#8a6238 4%,#e8dcc3 8%,#f7f0da 60%,#efe3c2)}
+#invest{background:url('assets/jegyzetfuzet.jpg') center/cover no-repeat;padding:16vh 12vw 10vh}
+#invest>div{background:transparent;border:none;box-shadow:none}
+#invest h2{display:none}
+#invest .ans{background:transparent;border:none;border-bottom:2px dotted #6b4a26;border-radius:0;box-shadow:none;font-family:Georgia,serif;font-size:19px;color:#3d2c1c;padding:8px 4px}
+#invest img{border:3px solid #8a6d3b;box-shadow:0 8px 18px rgba(0,0,0,.35)}
+@keyframes invpan{from{transform:scale(1.18) translate(-3%,-1%)}to{transform:scale(1.18) translate(3%,2%)}}#skip{top:calc(12px + env(safe-area-inset-top,0px));bottom:auto;right:12px;width:44px;height:44px;padding:0;border-radius:50%;font-size:18px;background:rgba(244,236,214,.85)}#flipbook .page img{object-fit:cover!important;height:30vh!important}*{ -webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}</style>
+</head>
+<body>
+<div id="wrap">
+<img id="bg" src="assets/kep1.jpg" alt="">
+<div id="shade"></div>
+<div id="content">
+<div class="spacer"></div>
+</div>
+<div id="intro"><img id="datumimg" src="assets/kep2.jpg" alt=""></div>
+<div id="scenes"><div class="scene"><img src="assets/kep3.jpg" alt=""><div class="cap">Az emberiség szinte mindent kiirtott. Az erdők elnémultak, a folyók kiszáradtak, az állatok eltűntek.</div></div><div class="scene"><img src="assets/kep4.jpg" alt=""><div class="cap">2150-re már alig maradt belőlük. És az emberek végre megértették: ha az állatok elpusztulnak, velük együtt a világ is elvész.</div></div><div class="scene"><img src="assets/kep5.jpg" alt=""><div class="cap">A nemzetek összefogtak. Kéz a kézben, zászlók nélkül. Egyetlen célért: megmenteni minden fajt, ami még él a Földön.</div></div><div class="scene"><img src="assets/kep6.jpg" alt=""><div class="cap">Az O.R.T. vállalat szavát adta: minden állatért, ami a Földön van, megtesz mindent, hogy megmentsék az összes fajt.</div></div><div class="scene" id="lastscene"><img src="assets/kep7.jpg" alt=""><div class="cap" id="lastcap">Rád van most szükség.<br>Te vagy az utolsó reménysugár.</div><div id="hiszen">Hiszen te vagy</div><div id="avadleso">A Vadleső</div></div></div>
+
+<div id="dron"><img id="dronbg" src="assets/kep7.jpg" alt="">
+<button id="dplay">▶</button><div id="handle"></div><div id="inside2"></div></div>
+<div id="belepes"></div>
+<div id="menu"><img src="assets/uj-szoba-feliratnelkul.png" alt="">
+<div class="hot" style="left:4%;top:12%;width:28%;height:48%" data-t="📖 Állatok Enciklopédiája — a könyvespolc"></div>
+<div class="hot" style="left:38%;top:10%;width:34%;height:42%" data-t="🏞️ Rezervátum — az ablak"></div>
+<div class="hot" style="left:80%;top:34%;width:18%;height:26%" data-t="🎒 Felszerelés — a hátizsák"></div>
+<div class="hot" style="left:30%;top:54%;width:44%;height:14%" data-t="🌍 Expedíciók — a térkép"></div>
+<div class="hot" style="left:34%;top:78%;width:32%;height:16%" data-t="Nyomozás — a jegyzetfüzet"></div>
+<div class="hot" style="left:18%;top:72%;width:12%;height:8%" data-t="🧭 Mentőprofil — az iránytű"></div>
+<div class="hot" style="left:72%;top:74%;width:14%;height:9%" data-t="🤝 Támogatók — a tea"></div>
+<button id="lookbtn" style="position:absolute;right:3%;top:3%;z-index:30;width:auto;background:rgba(60,40,20,.85);color:#f4ecd6;border:2px solid #d5aa59;border-radius:999px;padding:6px 12px;font-size:14px">Nézzünk körbe</button><div class="hot" id="envelope" style="left:8%;top:84%;width:18%;height:9%"></div>
+<div id="mapview"><img src="assets/kep10.jpg" alt=""><div id="magnifier" style="position:absolute;left:4%;top:27%;width:30%;height:15%;z-index:12;cursor:pointer"></div><div id="lens">🔍</div><div id="contlabel"></div>
+<div id="zoommark">◎<span>✕</span></div>
+<button id="knowtab">Mit is tudunk?</button>
+<div id="know"><div id="knowpaper">
+<p><b>Mit is tudunk?</b></p>
+<div id="knowbody"></div>
+<p id="knowmsg"></p>
+<button id="knowback">← Vissza a térképhez</button> <button id="buildgo" style="display:none">🏗️ Élőhely építése</button>
+</div></div>
+
+
+<button id="mapback">← Vissza az asztalhoz</button></div>
+<div id="build">
+<div id="buildq"><div id="buildpaper"><p><b>Milyen élőhelyet készítsünk az anakondának?</b></p>
+<button class="bans">Hegyeset ⛰️</button>
+<button class="bans" data-ok="1">Mocsarasat 🌿</button>
+<button class="bans">Tavasat 🏞️</button>
+<p id="buildmsg"></p></div></div>
+<button id="buildback">← Vissza a térképhez</button></div><div id="fly">
+<div id="flyq"><div id="flypaper"><p id="flytext"></p>
+<button class="fans" id="flyyes">Itt jó lesz neki 👍</button>
+<button class="fans" id="flyno">Nem, repüljünk tovább ➡️</button>
+<p id="flymsg"></p></div></div></div>
+
+<div id="invest" style="position:absolute;inset:0;z-index:40;display:none;background:rgba(20,16,10,.55);padding:6vh 5vw">
+ <div style="background:linear-gradient(#f7f0da,#efe3c2);border:3px solid #8a6d3b;border-radius:14px;padding:20px;height:100%;overflow:auto;color:#3d2c1c;font-family:Georgia,serif">
+  <h2 style="text-align:center">Nyomozás</h2>
+  <div id="invbody"></div>
+ </div>
+</div>
+<div id="toast"></div><div id="letter"><div id="paper">
+<p>Kedves Vadleső!</p>
+<p>Köszönöm szépen, hogy a játékommal játszol. Én készítettem neked ezt a világot, és most rád bízom.</p>
+<p>Az asztalon minden tárgynak funkciója van, koppints rájuk:</p>
+<p>📖 Könyvespolc — Állatok Enciklopédiája<br>
+🪟 Ablak — Rezervátum<br>
+🎒 Hátizsák — Felszerelés<br>
+🗺️ Térkép — Expedíciók<br>
+📓 Jegyzetfüzet — Nyomozás<br>
+🧭 Iránytű — Mentőprofil<br>
+☕ Tea — Támogatók</p>
+<p>Néhány tipp tőlem:</p>
+<p>• Ne siess: egy faj megmentése akár egy hét is lehet.<br>
+• Figyeld a főképernyőt... a világ lassan gyógyul körülötted.</p>
+<p>Őrizd a vadont, őrizd a csodát.</p>
+<p class="sign">— a készítő</p>
+<button id="letterok">Bezárás</button>
+</div></div></div>
+<div id="msg"></div>
+</div>
+<div id="enc"><div id="pickbook"></div><div id="encbook"><div id="encspread"></div><div id="leaf"></div><button id="encback" style="display:none"></button></div></div><button id="skip">⏩</button><script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.min.js"></script><script>
+const msg=document.getElementById('msg');
+let t;
+function show(text){msg.textContent=text;msg.style.display='block';clearTimeout(t);t=setTimeout(()=>msg.style.display='none',2600);}
+let step=0;const scenesEl=document.getElementById('scenes');const sceneEls=[...document.querySelectorAll('.scene')];
+document.getElementById('wrap').onclick=()=>{
+ if(step===0){step=1;document.getElementById('intro').classList.add('on');return;}
+ if(step===1){step=2;document.getElementById('bg').style.display='none';document.getElementById('shade').style.display='none';document.getElementById('intro').classList.remove('on');scenesEl.classList.add('on');sceneEls[0].classList.add('on');return;}
+ const cur=step-2;
+ if(cur>=sceneEls.length-1){document.getElementById('dron').classList.add('on');step=99;return;}
+ if(cur<sceneEls.length-1){sceneEls[cur].classList.remove('on');sceneEls[cur+1].classList.add('on');step++;
+  if(cur+1===sceneEls.length-1){setTimeout(()=>{document.getElementById('lastcap').style.opacity='0';},4200);
+   setTimeout(()=>{document.getElementById('hiszen').classList.add('on');},5600);
+   setTimeout(()=>{document.getElementById('hiszen').classList.remove('on');},8600);
+   setTimeout(()=>{document.getElementById('avadleso').classList.add('on');},10200);
+   setTimeout(()=>{document.getElementById('dron').classList.add('on');step=99;},12200);}}
+};
+
+const skipBtn=document.getElementById('skip');
+function toDesk(){step=99;document.getElementById('bg').style.display='none';document.getElementById('shade').style.display='none';
+ document.getElementById('intro').classList.remove('on');scenesEl.classList.remove('on');
+ document.getElementById('dron').classList.remove('on');document.getElementById('belepes').classList.remove('on');
+ document.getElementById('menu').classList.add('on');skipBtn.classList.remove('on');
+ localStorage.setItem('vadleso-stage','desk');}
+skipBtn.onclick=e=>{e.stopPropagation();toDesk();};
+if(localStorage.getItem('vadleso-stage')==='desk')skipBtn.classList.add('on');
+document.querySelectorAll('.row button').forEach(b=>b.onclick=()=>show(b.dataset.m));
+document.getElementById('dplay').textContent='Belépés';
+document.getElementById('dplay').onclick=e=>{e.stopPropagation();toDesk();};
+document.getElementById('handle').onclick=e=>{e.stopPropagation();toDesk();};
+const toast=document.getElementById('toast');let tt;
+document.querySelectorAll('.hot').forEach(h=>h.onpointerdown=e=>{e.stopPropagation();
+ if(document.getElementById('mapview').classList.contains('on')||document.getElementById('letter').classList.contains('on')||document.getElementById('fly').classList.contains('on')||document.getElementById('build').classList.contains('on')||(document.getElementById('tourov')&&document.getElementById('tourov').style.display==='block'))return;
+ if(h.dataset.t&&h.dataset.t.includes('Enciklopédiája')){document.getElementById('enc').classList.add('on');buildFlip();return;}
+ if(h.dataset.t&&h.dataset.t.includes('Rezervátum')){startFly();return;}
+ if(h.dataset.t&&h.dataset.t.includes('Expedíciók')){document.getElementById('mapview').classList.add('on');return;}
+ if(h.dataset.t&&h.dataset.t.includes('Nyomozás')){startInvest();return;}
+ if(h.dataset.t&&h.dataset.t.includes('Felszerelés')){openBackpack();return;}
+ toast.textContent=h.dataset.t;toast.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('on'),2200);});
+const envelope=document.getElementById('envelope');
+if(localStorage.getItem('vadleso-intro-envelope-opened')==='1')envelope.style.display='none';
+envelope.onclick=e=>{
+ e.stopPropagation();
+ envelope.style.display='none';
+ localStorage.setItem('vadleso-intro-envelope-opened','1');
+ document.getElementById('letter').classList.add('on');
+};
+document.getElementById('letterok').onclick=e=>{e.stopPropagation();localStorage.setItem('vadleso-level','1');document.getElementById('letter').classList.remove('on');};
+document.getElementById('mapback').onclick=e=>{e.stopPropagation();e.preventDefault();document.getElementById('mapview').classList.remove('on');resetMap();};
+const lens=document.getElementById('lens'),clabel=document.getElementById('contlabel'),mapview=document.getElementById('mapview');
+const conts=[['Észak-Amerika',24,36],['Dél-Amerika',22,54],['Európa',63,42],['Afrika',54,56],['Ázsia',82,48],['Ausztrália',86,70]];
+let lensOn=false,dragging=false,curCont=null;
+function resetMap(){lens.classList.remove('on');clabel.classList.remove('on');mapview.classList.remove('zoomed');
+ document.getElementById('zoommark').classList.remove('on');document.getElementById('knowtab').classList.remove('on');
+ document.getElementById('know').classList.remove('on');lensOn=false;}
+function lensAt(x,y){const r=mapview.getBoundingClientRect();const px=(x-r.left)/r.width*100,py=(y-r.top)/r.height*100;
+ lens.style.left=Math.max(8,Math.min(92,px))+'%';lens.style.top=Math.max(8,Math.min(92,py))+'%';
+ let best=null,bd=1e9;conts.forEach(c=>{const d=(c[1]-px)**2+(c[2]-py)**2;if(d<bd){bd=d;best=c;}});
+ curCont=bd<900?best:null;
+ clabel.textContent=curCont?curCont[0]+' — koppints a választáshoz':'Mozgasd a nagyítót egy kontinens fölé';}
+document.getElementById('magnifier').onpointerdown=e=>{e.preventDefault();e.stopPropagation();lensOn=true;lens.classList.add('on');clabel.classList.add('on');
+ const r=mapview.getBoundingClientRect();lensAt(r.left+r.width*.19,r.top+r.height*.34);};
+lens.addEventListener('pointerdown',e=>{dragging=true;lens.setPointerCapture(e.pointerId);e.stopPropagation();});
+lens.addEventListener('pointermove',e=>{if(dragging){e.preventDefault();lensAt(e.clientX,e.clientY);}});
+lens.addEventListener('pointerup',e=>{dragging=false;
+ if(curCont){mapview.classList.add('zoomed');mapview.querySelector('img').style.transformOrigin=curCont[1]+'% '+curCont[2]+'%';
+  lens.classList.remove('on');clabel.textContent=curCont[0];
+  setTimeout(()=>{document.getElementById('zoommark').classList.add('on');document.getElementById('knowtab').classList.add('on');},1500);}});
+mapview.addEventListener('pointermove',e=>{if(lensOn&&dragging)lensAt(e.clientX,e.clientY);});
+
+mapview.addEventListener('pointerdown',e=>{
+ if(e.target.id==='mapback'||e.target.id==='knowtab')return;
+ e.preventDefault();lensOn=true;dragging=true;
+ lens.classList.add('on');clabel.classList.add('on');lensAt(e.clientX,e.clientY);});
+mapview.addEventListener('pointerup',e=>{
+ if(!lensOn)return;dragging=false;
+ if(curCont&&!mapview.classList.contains('zoomed')){
+  mapview.classList.add('zoomed');
+  mapview.querySelector('img').style.transformOrigin=curCont[1]+'% '+curCont[2]+'%';
+  lens.classList.remove('on');clabel.textContent=curCont[0];
+  setTimeout(()=>{document.getElementById('zoommark').classList.add('on');
+   document.getElementById('knowtab').classList.add('on');},1500);}});
+document.getElementById('knowtab').onclick=e=>{e.stopPropagation();fillKnow();document.getElementById('know').classList.add('on');};
+document.getElementById('knowback').onclick=e=>{e.stopPropagation();document.getElementById('know').classList.remove('on');};
+const animals={
+'Európa':['vörös rókát','🦊',[['Hol lakik a vörös róka, milyen közegben?',['Erdőszél és mező',1],['Sivatag közepe'],['Óceán mélye']],['Mit eszik a vörös róka?',['Egér, nyúl, madár',1],['Csak füvet'],['Halat a mélyből']],['Mikor vadászik a vörös róka?',['Délben'],['Alkonyatkor és éjjel',1],['Csak reggel']]]],
+'Afrika':['afrikai elefántot','🐘',[['Hol lakik az afrikai elefánt, milyen közegben?',['Szavanna és erdő',1],['Havas hegycsúcs'],['Tengerfenék']],['Mit eszik az afrikai elefánt?',['Füvet, levelet, gyümölcsöt',1],['Más állatokat'],['Halat']],['Mikor aktív az afrikai elefánt?',['Főleg nappal, hajnalban és este',1],['Csak éjfélkor'],['Csak délben a tűző napon']]]],
+'Ázsia':['óriáspandát','🐼',[['Hol lakik az óriáspanda, milyen közegben?',['Bambuszerdőben',1],['Sivatagban'],['Jégmezőn']],['Mit eszik az óriáspanda?',['Bambuszt',1],['Halat'],['Rovarokat']],['Mikor aktív az óriáspanda?',['Hajnalban és alkonyatkor',1],['Csak délben'],['Csak éjfélkor']]]],
+'Észak-Amerika':['amerikai bölényt','🦬',[['Hol lakik a bölény, milyen közegben?',['Prérin, füves pusztán',1],['Esőerdőben'],['Barlangban']],['Mit eszik a bölény?',['Füvet',1],['Más állatokat'],['Halat']],['Mikor aktív a bölény?',['Nappal legel',1],['Csak éjjel'],['Csak alkonyatkor']]]],
+'Dél-Amerika':['anakondát','🐍',[['Hol lakik az anakonda, milyen közegben?',['Esőerdei folyókban és mocsarakban',1],['Sivatagban'],['Havas hegyekben']],['Mit eszik az anakonda?',['Halat, madarat, emlősöket',1],['Csak leveleket'],['Csak rovarokat']],['Mikor vadászik az anakonda?',['Főleg éjjel',1],['Csak délben'],['Csak hajnalban']]]],
+'Ausztrália':['vörös óriáskengurut','🦘',[['Hol lakik a kenguru, milyen közegben?',['Nyílt füves területen',1],['Hómezőn'],['Mélytengerben']],['Mit eszik a kenguru?',['Füvet és leveleket',1],['Más állatokat'],['Halat']],['Mikor aktív a kenguru?',['Hajnalban és alkonyatkor',1],['Csak délben'],['Csak éjfélkor']]]]};
+
+const pool={
+'Európa':[['európai borzot','🦡','Erdő, mező','Gilisztát, rovarokat, gyümölcsöt','Éjjel'],['európai vidrát','🦦','Folyók, tavak','Halat, rákot','Alkonyatkor és éjjel'],['gímszarvast','🦌','Erdő, tisztás','Füvet, leveleket, kérget','Hajnalban és alkonyatkor']],
+'Afrika':[['zsiráfot','🦒','Szavanna','Akácleveleket','Nappal'],['vízilovat','🦛','Folyók, tavak','Füvet','Éjjel legel'],['orrszarvút','🦏','Szavanna, bozótos','Füvet, leveleket','Hajnalban és este']],
+'Ázsia':[['szibériai tigrist','🐯','Tajga, erdő','Szarvast, vaddisznót','Éjjel'],['indiai elefántot','🐘','Erdő, füves puszta','Füvet, leveleket','Hajnalban és este'],['hópárducot','🐆','Magas hegyek','Hegyi kecskét, juhot','Alkonyatkor']],
+'Észak-Amerika':[['jávorszarvast','🫎','Erdő, mocsár','Leveleket, vízinövényeket','Hajnalban és alkonyatkor'],['grizzly medvét','🐻','Erdő, hegyek','Lazacot, bogyókat, emlősöket','Hajnalban és este'],['prérifarkast','🐺','Préri, sivatag','Nyulat, rágcsálókat','Éjjel']],
+'Dél-Amerika':[['jaguárt','🐆','Esőerdő, mocsár','Halat, kajmánt, emlősöket','Éjjel'],['lajhárt','🦥','Esőerdő lombkoronája','Leveleket','Éjjel'],['kapibarát','🦫','Folyópart, mocsár','Füvet, vízinövényeket','Hajnalban és alkonyatkor']],
+'Ausztrália':[['koalát','🐨','Eukaliptusz-erdő','Eukaliptusz-leveleket','Éjjel'],['kacsacsőrű emlőst','🦫','Folyók, patakok','Rovarokat, rákokat','Alkonyatkor és éjjel'],['vombatot','🦡','Erdő, füves puszta','Füvet, gyökereket','Éjjel']]};
+const CLIPMAP={'rók':'roka','zsiráf':'zsiraf','medv':'medve','pand':'panda','kapibar':'kapibara','víziló':'vizilo','vízilovat':'vizilo','orrszarv':'orrszarvu','hópárduc':'hoparduc','vombat':'vombat'};
+function clipKey(name){const k=Object.keys(CLIPMAP).find(k=>name.includes(k));return k?CLIPMAP[k]:'';}
+const DISPLAY={roka:'Vörös róka',zsiraf:'Zsiráf',medve:'Grizzly medve',panda:'Óriáspanda',kapibara:'Kapibara',vizilo:'Víziló',orrszarvu:'Orrszarvú',hoparduc:'Hópárduc',vombat:'Vombat'};
+const TRACKS={roka:'Keskeny mancsnyomok a sárban: négy ujj és a karmok lenyomata, szinte egy egyenes vonalban egymás mögött.',zsiraf:'Hatalmas nyomok: két félből álló, mély patanyom a porban.',medve:'Széles mancsnyom öt ujjal, a karmok lenyomata jóval a mancs előtt látszik.',panda:'Széles mancsnyom öt ujjal, körülötte szétszórt bambuszlevelek.',kapibara:'Úszóhártyás ujjak nyoma a sáros vízparton, a víz felé vezet.',vizilo:'Nagy, négy ujjas nyomok a vízparti sárban, mélyen besüppedve.',orrszarvu:'Három részre tagolt, kerek patanyom a kemény földön.',hoparduc:'Nagy, kerek mancsnyom a porban, karomnyom alig látszik benne.',vombat:'Rövid, széles mancsnyom erős karmokkal, alacsony üreg bejárata közelében.'};
+let curAnimal=null;
+function randomAnimal(cont){
+ const list=[animals[cont]].concat((pool[cont]||[]).map(p=>[p[0],p[1],[
+  ['Hol lakik, milyen közegben?',[p[2],1],['Sivatag közepe'],['Óceán mélye']],
+  ['Mit eszik?',[p[3],1],['Csak köveket'],['Csak havat']],
+  ['Mikor aktív?',[p[4],1],['Csak délben'],['Soha nem alszik']]]]));
+ const withClip=list.filter(a=>clipKey(a[0]));
+ return withClip[Math.floor(Math.random()*withClip.length)];}
+let good=0;
+function fillKnow(){const cont=curCont?curCont[0]:'Európa';const a=(invAnimal&&invAnimal[2]&&invAnimal[2].length)?invAnimal:randomAnimal(cont);curAnimal=a;invAnimal=a;good=0;
+ document.getElementById('knowmsg').textContent='';
+ let h='<p>A nyomok alapján egy <b>'+a[0]+'</b> keresünk. Válaszolj a kérdésekre, hogy szűkítsük a keresést!</p>';
+ a[2].forEach((q,i)=>{h+='<p>'+(i+1)+'. '+q[0]+'<br>';
+  q.slice(1).forEach(o=>{h+='<button class="ans"'+(o[1]?' data-ok="1"':'')+'>'+o[0]+'</button>';});
+  h+='</p>';});
+ document.getElementById('knowbody').innerHTML=h;
+ document.querySelectorAll('#know .ans').forEach(b=>b.onclick=e=>{e.stopPropagation();
+  if(b.classList.contains('good')||b.classList.contains('bad'))return;
+  if(b.dataset.ok){b.classList.add('good');good++;}else b.classList.add('bad');
+  document.getElementById('knowmsg').textContent=good>=3?'Ügyes! A kör szűkült — itt érdemes keresni. '+a[1]:'Jó nyomon jársz...';
+  if(good>=3){document.getElementById('knowmsg').innerHTML='Eleget tudunk. Az élőhely elkészült, indulunk az országba... <button class="ans" id="travelgo">Országválasztás és utazás ➡️</button>';
+   document.getElementById('travelgo').onclick=ev=>{ev.stopPropagation();countryChoice();};}});}
+document.getElementById('buildgo').onclick=e=>{e.stopPropagation();document.getElementById('know').classList.remove('on');countryChoice();};
+document.getElementById('buildback').onclick=e=>{e.stopPropagation();document.getElementById('build').classList.remove('on');};
+function startFly(){document.getElementById('know').classList.remove('on');document.getElementById('mapview').classList.remove('on');resetMap();reserveTour();}
+
+const encAnimals=[
+['🦊','Vörös róka','Európa','Erdőszél, mező','Egér, nyúl, madár','Alkonyatkor és éjjel'],
+['🐘','Afrikai elefánt','Afrika','Szavanna, erdő','Fű, levelek, gyümölcs','Nappal, hajnalban és este'],
+['🐼','Óriáspanda','Ázsia','Bambuszerdő','Bambusz','Hajnalban és alkonyatkor'],
+['🦬','Amerikai bölény','Észak-Amerika','Préri','Fű','Nappal'],
+['🐍','Zöld anakonda','Dél-Amerika','Esőerdei folyók, mocsarak','Hal, madár, emlős','Főleg éjjel'],
+['🦘','Vörös kenguru','Ausztrália','Nyílt füves puszta','Fű, levelek','Hajnalban és alkonyatkor']];
+
+let encPage=0;
+function encKnown(name,field){try{return (JSON.parse(localStorage.getItem('vadleso-known')||'{}')[name]||{})[field];}catch(e){return null;}}
+function encRender(){const ai=Math.floor(encPage/2),a=encAnimals[ai];
+ if(encPage%2===0){
+  document.getElementById('encspread').innerHTML=
+  '<div style="text-align:center"><img src="assets/allat/'+['roka','elefant','panda','boleny','anakonda','kenguru'][ai]+'.jpg?v=3" style="width:100%;max-height:62vh;object-fit:cover;border:4px solid #8a6d3b;border-radius:8px;box-shadow:0 10px 24px rgba(0,0,0,.4)"><h3 style="font-size:28px;margin:12px 0 2px">'+a[1]+'</h3><p><i>Lapozz egyet a leírásához ➡️</i></p></div>';
+  return;}
+ const saved=JSON.parse(localStorage.getItem('vadleso-enc')||'{}')[a[1]]||{};
+ const f=(label,field)=>'<p>'+label+': <input data-f="'+field+'" placeholder="......." value="'+(saved[field]||'')+'"></p>';
+ document.getElementById('encspread').innerHTML=
+ '<div><h3 style="font-size:24px">'+a[1]+' — leírás</h3>'+f('🏠 Élőhely','habitat')+f('🍽️ Táplálkozás','food')+f('🌍 Honnan származik','origin')+f('🕐 Mikor aktív','active')+
+ '<p id="encmsg"></p><button id="encsave">✍️ Beírom a könyvbe</button></div>';
+ document.getElementById('encsave').onclick=e=>{e.stopPropagation();
+  const correct={habitat:a[3],food:a[4],origin:a[2],active:a[5]};
+  const all=JSON.parse(localStorage.getItem('vadleso-enc')||'{}');all[a[1]]=all[a[1]]||{};
+  let wrong=false;
+  document.querySelectorAll('#encspread input').forEach(inp=>{
+   const v=inp.value.trim();if(!v)return;
+   const ok=correct[inp.dataset.f].toLowerCase().split(/[, ]+/).some(w=>w.length>3&&v.toLowerCase().includes(w));
+   if(!ok)wrong=true;
+   inp.value=correct[inp.dataset.f];all[a[1]][inp.dataset.f]=correct[inp.dataset.f];});
+  localStorage.setItem('vadleso-enc',JSON.stringify(all));
+  document.getElementById('encmsg').textContent=wrong?'Nem is így emlékszem rá. Ezt kijavítom.':'Így emlékszem rá, beírtam.';};}
+encRender();
+
+document.getElementById('encback').onclick=e=>{e.stopPropagation();document.getElementById('encbook').classList.remove('open');document.getElementById('pickbook').style.display='block';document.getElementById('enc').style.backgroundImage="url('assets/asztal-konyv.jpg')";setTimeout(()=>document.getElementById('enc').classList.remove('on'),500);};
+
+let dragX=null;const encEl=document.getElementById('encbook');
+encEl.addEventListener('pointerdown',e=>{dragX=e.clientX;});
+encEl.addEventListener('pointerup',e=>{if(dragX===null)return;const dx=e.clientX-dragX;dragX=null;
+ if(dx<-50&&pageFlip)pageFlip.flipNext();else if(dx>50&&pageFlip)pageFlip.flipPrev();});
+
+let pageFlip=null;
+function buildFlip(){
+ const imgs=['roka','elefant','panda','boleny','anakonda','kenguru'];
+ let html='';
+ html+='<div class="page" style="background:linear-gradient(135deg,#5a3d1e,#8a6238 60%,#6b4a26);color:#f4ecd6;text-align:center"><h2 style="margin-top:38%">Állatok<br>Enciklopédiája</h2></div>';
+ html+='<div class="page" style="text-align:center"><h2>O.R.T. — Első küldetés</h2><h3>Óriáspanda</h3><img src="assets/allat/panda.jpg" style="width:100%;max-height:230px;object-fit:contain;border-radius:8px"><p><b>Ország:</b> Kína</p><p><b>Élőhely:</b> bambuszerdő</p><p><b>Tápláléka:</b> bambusz</p><p>Jegyezd meg az országot: Kínában kell keresned.</p></div>';
+ JSON.parse(localStorage.getItem('vadleso-photographed')||'[]').forEach(p=>{
+  const key=p.key||clipKey(p.name||'');
+  const disp=DISPLAY[key]||((p.name||'').replace(/t$/,'').replace(/^./,c=>c.toUpperCase()));
+  html+='<div class="page"><h3>'+disp+'</h3>'+(key?'<img src="assets/nyom/'+key+'-kirakos.jpg" style="width:100%;border-radius:8px">':'<p style="text-align:center;font-size:44px">🐾</p>')+'<p style="text-align:center;font-size:32px">'+(p.sex==='hím'?'♂️':'♀️')+'</p><p>Kontinens: '+p.continent+'</p><p>Nem: '+p.sex+'</p><p><i>Lefényképezve az expedíción</i></p></div>';});
+ encAnimals.forEach((a,i)=>{
+  html+='<div class="page"><h3>'+a[1]+'</h3><img src="assets/allat/'+imgs[i]+'.jpg?v=3"></div>';
+  const saved=JSON.parse(localStorage.getItem('vadleso-enc')||'{}')[a[1]]||{};
+  const f=(label,field)=>'<p>'+label+': <input data-a="'+a[1]+'" data-f="'+field+'" placeholder="......." value="'+(saved[field]||'')+'"></p>';
+  html+='<div class="page"><h3>'+a[1]+' — leírás</h3>'+f('🏠 Élőhely','habitat')+f('🍽️ Táplálkozás','food')+f('🌍 Honnan származik','origin')+f('🕐 Mikor aktív','active')+'<p class="encmsg"></p><button class="encsave">✍️ Beírom a könyvbe</button></div>';
+ });
+ document.getElementById('encspread').innerHTML='<div id="flipbook">'+html+'</div>';
+ document.querySelectorAll('.encsave').forEach(btn=>btn.onclick=e=>{e.stopPropagation();
+  const page=btn.closest('.page');const a=encAnimals.find(x=>page.querySelector('h3').textContent.startsWith(x[1]));
+  const correct={habitat:a[3],food:a[4],origin:a[2],active:a[5]};
+  const all=JSON.parse(localStorage.getItem('vadleso-enc')||'{}');all[a[1]]=all[a[1]]||{};let wrong=false;
+  page.querySelectorAll('input').forEach(inp=>{const v=inp.value.trim();if(!v)return;
+   const ok=correct[inp.dataset.f].toLowerCase().split(/[, ]+/).some(w=>w.length>3&&v.toLowerCase().includes(w));
+   if(!ok)wrong=true;inp.value=correct[inp.dataset.f];all[a[1]][inp.dataset.f]=correct[inp.dataset.f];});
+  localStorage.setItem('vadleso-enc',JSON.stringify(all));
+  page.querySelector('.encmsg').textContent=wrong?'Nem is így emlékszem rá. Ezt kijavítom.':'Így emlékszem rá, beírtam.';});
+ if(window.St&&St.PageFlip){
+  pageFlip=new St.PageFlip(document.getElementById('flipbook'),{width:320,height:480,size:'stretch',minWidth:280,maxWidth:380,minHeight:420,maxHeight:560,showCover:true,usePortrait:true,flippingTime:1100,drawShadow:true,maxShadowOpacity:.55});
+  pageFlip.loadFromHTML(document.querySelectorAll('#flipbook .page'));
+ }
+}
+
+document.getElementById('pickbook').onclick=e=>{e.stopPropagation();
+ document.getElementById('pickbook').style.display='none';document.getElementById('enc').style.backgroundImage="url('assets/asztal-konyv-nelkul.jpg')";
+ document.getElementById('encbook').classList.add('open');};
+
+document.getElementById('enc').addEventListener('pointerdown',e=>{
+ if(e.target.id==='enc'){document.getElementById('encback').click();}});
+
+
+const invStories=[
+ 'A drón neki repült egy ágnak, az objektív összetört.',
+ 'Vihar kerekedett, a drónt egy fa koronájába sodorta a szél.',
+ 'A kamera akkumulátora lemerült, csak töredékes képek maradtak.',
+ 'Sűrű köd szállt le, a felvétel darabokra esett szét.',
+ 'Egy madár nekirepült a drónnak, a kép szilánkokra tört.',
+ 'Megviccelt minket a szél: pont a legjobb pillanatban fordította el a drónt.',
+ 'Egy kíváncsi mókus ugrott a kamerára, és összekarcolta az objektívet.',
+ 'A drón egy vízesés párájába repült, a kép darabokra esett.',
+ 'Valami eltakarta a napot a felvétel közepén — mintha szándékosan tenné.'];
+let invStory='';
+
+const ortMissions=[
+ 'Az O.R.T. jelentése szerint egy faj nyomai tűntek fel — derítsd ki, melyik!',
+ 'Sürgős üzenet az O.R.T.-től: mozgást észleltek, indulj nyomozni!',
+ 'Az O.R.T. új megbízást ad: keresd meg a következő túlélő fajt!',
+ 'Hír az O.R.T. központjából: valahol még él egy példány. Találd meg!'];
+let invStep=0,invAnimal=null,invCont=null;
+function startInvest(){
+ document.getElementById('invest').style.display='block';
+ const conts2=Object.keys(pool);
+ const pair=findPair();
+ const missions=[0,1,2].map(()=>{const c=conts2[Math.floor(Math.random()*conts2.length)];return{c,a:randomAnimal(c)};});
+ if(pair){const contAnimals=[animals[pair.continent]].concat((pool[pair.continent]||[]).map(p=>[p[0],p[1],[]]));
+  const found=contAnimals.find(a=>a[0]===pair.name);
+  if(found)missions[0]={c:pair.continent,a:randomAnimal(pair.continent),pair};}
+
+ document.getElementById('invbody').innerHTML='<p><b>Az O.R.T. küldetései:</b> válassz egyet!</p>'+
+  missions.map((m,i)=>'<p><button class="ans ortmission" data-i="'+i+'">'+(i+1)+'. küldetés — '+m.c+'<br><small>'+(m.pair?'Párkeresés: a '+m.pair.name.replace(/t$/,'')+' '+(m.pair.need==='hím'?'hímjét':'nőstényét')+' keresd!':ortMissions[i%ortMissions.length])+'</small></button></p>').join('');
+ document.querySelectorAll('.ortmission').forEach(btn=>btn.onclick=e=>{e.stopPropagation();
+  const m=missions[+btn.dataset.i];curMission=m;pairTarget=m.pair||null;if(m.pair){invAnimal=[m.pair.name,'',[]];}invCont=m.c;invAnimal=m.a;curAnimal=invAnimal;invStep=0;
+  invStory=invStories[Math.floor(Math.random()*invStories.length)];document.getElementById('invest').style.display='none';startFly();});}
+function invRender(){
+ const b=document.getElementById('invbody');const a=invAnimal;
+ const crumbs=[
+  '<p><b>'+ortMissions[Math.floor(Math.random()*ortMissions.length)]+'</b></p><p>'+invCont+' területén mozgást észleltek. Egy faj még él — de nem tudjuk, melyik.</p>',
+  '<p><b>Rácsatlakoztunk az ország vadkameráira...</b></p><p><b>Homályos felvétel az egyik kameráról:</b></p><img src="assets/nyom/'+clipKey(invAnimal[0])+'-hom.jpg" style="width:100%;border-radius:10px;filter:blur(2px)"><p>A kamera csak egy árnyékot rögzített hajnalban. Valami mozog ott kint...</p>',
+  '<p><b>Nyomok a földön:</b></p><p>'+(TRACKS[clipKey(invAnimal[0])]||'Friss nyomok vezetnek a sűrű felé.')+'</p><p>Melyik állat nyoma lehet?</p>',
+  (clipKey(invAnimal[0])==='zsiraf'?'<p><b>Hangfelvétel:</b> figyelj csak... szinte semmit nem hallani. Ez is nyom: ez az állat csendben mozog.</p>':'<p><b>Hangfelvétel:</b> a mikrofon csak neszt és szelet rögzített, az állat hangja nem hallatszik tisztán. A nyom egyre frissebb.</p>'),
+  '<p><b>Utolsó morzsa:</b> a drón messziről látta. '+invStory+' Rakd össze a képet a szilánkokból!</p><div id="lenspuzzle" style="position:relative;height:300px;border-radius:50%;overflow:hidden;border:6px solid #333;background:#111"></div><p id="invmsg2"></p>'];
+ if(invStep<5){
+  let h=crumbs[invStep];
+  if(invStep===2){h+='<p><button class="ans invans">Emlős nyoma</button><button class="ans invans">Madár nyoma</button><button class="ans invans">Hal nyoma</button></p><p id="invmsg"></p>';}
+  else if(invStep<4)h+='<p style="text-align:center"><button id="invnext" class="ans">Tovább a nyom után ➡️</button></p>';
+  b.innerHTML=h;invExtras();
+  const nx=document.getElementById('invnext');if(nx)nx.onclick=e=>{e.stopPropagation();invStep++;invRender();};
+  document.querySelectorAll('.invans').forEach(btn=>btn.onclick=e=>{e.stopPropagation();
+   if(btn.textContent.includes('Emlős')){btn.classList.add('good');document.getElementById('invmsg').textContent='Helyes! Emlősre utal a nyom.';
+    setTimeout(()=>{invStep++;invRender();},1100);}
+   else btn.classList.add('bad');});
+ }else{
+  b.innerHTML='<p style="text-align:center;font-size:44px">'+a[1]+'</p><p>A nyomok alapján egy <b>'+a[0]+'</b> keresünk '+invCont+' területén!</p><p style="text-align:center"><button id="invknow" class="ans">Mit is tudunk? ➡️</button></p>';
+  document.getElementById('invknow').onclick=e=>{e.stopPropagation();document.getElementById('invest').style.display='none';curCont=[invCont,50,50];fillKnow();document.getElementById('know').classList.add('on');};}
+}
+document.getElementById('invest').addEventListener('pointerdown',e=>{
+ if(e.target.id==='invest')document.getElementById('invest').style.display='none';});
+
+function invExtras(){
+ const snd=document.getElementById('invsound');
+ if(snd)snd.onclick=e=>{e.stopPropagation();try{
+  const ctx=new (window.AudioContext||window.webkitAudioContext)();
+  const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';
+  o.frequency.setValueAtTime(180,ctx.currentTime);
+  o.frequency.exponentialRampToValueAtTime(90,ctx.currentTime+1.2);
+  g.gain.setValueAtTime(.25,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+1.4);
+  o.connect(g).connect(ctx.destination);o.start();o.stop(ctx.currentTime+1.5);}catch(err){}};
+ const lp=document.getElementById('lenspuzzle');
+ if(lp){const img='assets/nyom/'+clipKey(invAnimal[0])+'-kirakos.jpg';
+  const done=msg=>{document.getElementById('invmsg2').textContent=msg;
+   setTimeout(()=>{invStep++;invRender();},1200);};
+  const variant=Math.floor(Math.random()*6);
+  if(variant===0){ // szilank
+   const shapes=['polygon(0 0,55% 0,40% 55%,0 45%)','polygon(55% 0,100% 0,100% 50%,40% 55%)','polygon(0 45%,40% 55%,55% 100%,0 100%)','polygon(40% 55%,100% 50%,100% 100%,55% 100%)'];
+   let placed=0;
+   shapes.forEach((sh,i)=>{const d=document.createElement('div');
+    const off=[[-46,-30],[46,-34],[-42,38],[48,34]][i];
+    d.style.cssText='position:absolute;inset:0;background:url('+img+') center/cover;clip-path:'+sh+';cursor:grab;touch-action:none;transform:translate('+off[0]+'px,'+off[1]+'px) rotate('+(i%2?4:-4)+'deg);filter:brightness(.75)';
+    let sx,sy,ox=off[0],oy=off[1];
+    d.addEventListener('pointerdown',e=>{sx=e.clientX-ox;sy=e.clientY-oy;d.setPointerCapture(e.pointerId);e.stopPropagation();});
+    d.addEventListener('pointermove',e=>{if(sx===undefined||d.dataset.done)return;ox=e.clientX-sx;oy=e.clientY-sy;d.style.transform='translate('+ox+'px,'+oy+'px)';});
+    d.addEventListener('pointerup',()=>{sx=undefined;
+     if(Math.abs(ox)<26&&Math.abs(oy)<26){d.dataset.done=1;d.style.transform='translate(0,0)';d.style.filter='none';placed++;
+      if(placed>=4)done('Összeállt a kép a szilánkokból!');}});
+    lp.appendChild(d);});
+  }else if(variant===1){ // kod torles
+   lp.innerHTML='<img src="'+img+'" style="width:100%;height:100%;object-fit:cover"><div id="fog" style="position:absolute;inset:0;background:rgba(230,235,240,.92);backdrop-filter:blur(6px);touch-action:none"></div>';
+   const fog=lp.querySelector('#fog');let wiped=0;
+   fog.addEventListener('pointermove',e=>{e.stopPropagation();wiped++;
+    fog.style.opacity=Math.max(0,1-wiped/60);
+    if(wiped>55)done('Letörölted a párát a lencséről!');});
+  }else if(variant===2){ // fokusz
+   lp.innerHTML='<img id="fimg" src="'+img+'" style="width:100%;height:100%;object-fit:cover;filter:blur(14px)">';
+   const msg=document.getElementById('invmsg2');
+   msg.innerHTML='Állítsd élesre: <input type="range" id="focus" min="0" max="100" value="0" style="width:70%">';
+   const target=35+Math.floor(Math.random()*40);
+   msg.querySelector('#focus').addEventListener('input',e=>{e.stopPropagation();
+    const v=+e.target.value;lp.querySelector('#fimg').style.filter='blur('+Math.abs(v-target)/4+'px)';
+    if(Math.abs(v-target)<4)done('Éles a kép!');});
+  }else if(variant===3){ // csikok
+   let order=[0,1,2,3].sort(()=>Math.random()-.5);
+   const draw=()=>{lp.innerHTML=order.map((n,i)=>'<div data-i="'+i+'" style="position:absolute;left:0;right:0;top:'+(i*25)+'%;height:25%;background:url('+img+') center '+(n*33)+'% / cover;cursor:pointer;border-bottom:2px solid #222"></div>').join('');
+    lp.querySelectorAll('div').forEach(d=>d.onclick=e=>{e.stopPropagation();const i=+d.dataset.i;
+     if(i<3){[order[i],order[i+1]]=[order[i+1],order[i]];draw();
+      if(order.join()==='0,1,2,3')done('Sorba rendezted a csíkokat!');}});};
+   draw();
+  }else if(variant===4){ // ejjellato
+   lp.innerHTML='<img src="'+img+'" style="width:100%;height:100%;object-fit:cover;filter:brightness(.25)"><div id="lamp" style="position:absolute;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,rgba(255,240,200,.0) 0,rgba(0,0,0,.85) 70%);pointer-events:none"></div>';
+   let seen=0;const lamp=lp.querySelector('#lamp');
+   lp.addEventListener('pointermove',e=>{e.stopPropagation();const r=lp.getBoundingClientRect();
+    lamp.style.left=(e.clientX-r.left-75)+'px';lamp.style.top=(e.clientY-r.top-75)+'px';
+    lp.querySelector('img').style.filter='brightness('+(0.25+Math.min(.75,++seen/120))+')';
+    if(seen>110)done('A zseblámpa fényében összeállt a kép!');});
+  }else{ // vizcsepp
+   lp.innerHTML='<img src="'+img+'" style="width:100%;height:100%;object-fit:cover;filter:blur(8px) saturate(1.4)">';
+   let t=0;const iv=setInterval(()=>{t++;
+    lp.querySelector('img').style.filter='blur('+Math.max(0,8-t)+'px) saturate(1.4)';
+    if(t>=8){clearInterval(iv);done('Lefolyt a vízcsepp a lencséről!');}},700);
+  }
+ }
+
+}
+
+
+let pairTarget=null;
+function findPair(){
+ const saved=JSON.parse(localStorage.getItem('vadleso-photographed')||'[]');
+ const byName={};saved.forEach(p=>{(byName[p.name]=byName[p.name]||new Set()).add(p.sex);});
+ for(const name in byName){if(byName[name].size===1){
+  return{name,need:byName[name].has('hím')?'nőstény':'hím',
+   continent:(saved.find(p=>p.name===name)||{}).continent};}}
+ return null;}
+let invSex=null;
+function invPhoto(){
+ const b=document.getElementById('invbody');
+ const key=clipKey(invAnimal[0]);
+ const imageKey=({anakonda:'anakonda',boleny:'boleny',elefant:'elefant',kenguru:'kenguru',panda:'panda',roka:'roka'})[key]||key;
+ b.innerHTML='<p><b>Ott van!</b> Most készíts róla egy fényképet!</p>'+
+  '<div style="position:relative;overflow:hidden;border-radius:12px;background:#17251a"><img src="assets/allat/'+imageKey+'.jpg" onerror="this.onerror=null;this.src=\'assets/nyom/'+key+'-hom.jpg\'" alt="'+invAnimal[0]+'" style="width:100%;max-height:280px;object-fit:contain;display:block"><div style="position:absolute;inset:18% 28%;border:3px dashed rgba(255,255,255,.85);border-radius:12px;pointer-events:none"></div></div>'+
+  '<p id="invmsg3"></p><p style="text-align:center"><button id="invshot" class="ans">📸 Fényképezek!</button></p>';
+ document.getElementById('invshot').onclick=e=>{e.stopPropagation();e.target.disabled=true;
+  document.getElementById('invmsg3').textContent='Sikerült a fénykép! Az állat biztonságban visszakerülhet a rezervátumba.';
+  const savedAnimals=JSON.parse(localStorage.getItem('vadleso-photographed')||'[]');
+  if(!savedAnimals.some(x=>x.name===invAnimal[0]))savedAnimals.push({name:invAnimal[0],key:key,continent:invCont,date:new Date().toISOString()});
+  localStorage.setItem('vadleso-photographed',JSON.stringify(savedAnimals));
+  if(savedAnimals.length>=15)setTimeout(()=>alert('15 állatot mentettél meg! A híred elterjedt — magánemberek jelentkeznek támogatóként az O.R.T.-nél.'),500);
+  setTimeout(()=>{document.getElementById('invest').style.display='none';toast.textContent='Az állat biztonságban visszakerült a rezervátumba!';toast.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('on'),3000);},1500);
+ };
+}
+
+let curMission=null;
+function openNotebook(){
+ document.getElementById('invest').style.display='block';
+ const b=document.getElementById('invbody');
+ if(!curMission){b.innerHTML='<p>A jegyzetfüzet üres. Válassz küldetést az Expedíciók térképén!</p>';return;}
+ const locQ={'Afrika':['Milyen tájra utalnak a nyomok?','Szavanna, akácfákkal','Havas hegycsúcs','Sarkvidéki jégmező'],
+ 'Dél-Amerika':['Milyen tájra utalnak a nyomok?','Esőerdei folyópart','Sivatag','Tundra'],
+ 'Ázsia':['Milyen tájra utalnak a nyomok?','Bambuszerdő vagy magas hegy','Szavanna','Korallzátony'],
+ 'Európa':['Milyen tájra utalnak a nyomok?','Erdőszél és mező','Esőerdő','Sivatag'],
+ 'Észak-Amerika':['Milyen tájra utalnak a nyomok?','Erdő és folyópart','Bambuszerdő','Szavanna'],
+ 'Ausztrália':['Milyen tájra utalnak a nyomok?','Nyílt füves puszta','Havas táj','Esőerdei mocsár']}[curMission.c];
+ b.innerHTML='<p><b>A küldetés részletei</b></p><p>'+ortMissions[0]+'</p><p>Kontinens: <b>'+curMission.c+'</b></p>'+
+ '<p>'+locQ[0]+'</p>'+locQ.slice(1).map((o,i)=>'<p><button class="ans locans" data-ok="'+(i===0?1:0)+'">'+o+'</button></p>').join('')+
+ '<p id="locmsg"></p>';
+ document.querySelectorAll('.locans').forEach(btn=>btn.onclick=e=>{e.stopPropagation();
+  if(btn.dataset.ok==='1'){btn.classList.add('good');
+   document.getElementById('locmsg').innerHTML='Helyes! Ez a helyszín. <button class="ans" id="locgo">Indul a nyomozás ➡️</button>';
+   document.getElementById('locgo').onclick=ev=>{ev.stopPropagation();
+    invCont=curMission.c;invAnimal=curMission.a;curAnimal=invAnimal;invStep=0;
+    invStory=invStories[Math.floor(Math.random()*invStories.length)];invRender();};}
+  else btn.classList.add('bad');});}
+
+const countries={'Afrika':['Kenya','Izland','Japán'],'Dél-Amerika':['Brazília','Norvégia','Mongólia'],
+'Ázsia':['Kína','Kanada','Spanyolország'],'Európa':['Magyarország','Ausztrália','Mexikó'],
+'Észak-Amerika':['Kanada','India','Olaszország'],'Ausztrália':['Ausztrália','Finnország','Chile']};
+const hints=['Még egy kicsit arrébb...','Úgy gondolod, itt él...???','Hm... Lehet, akkor én tudom rosszul??'];
+function countryChoice(){
+ document.getElementById('know').classList.remove('on');
+ document.getElementById('invest').style.display='block';
+ const opts=countries[invCont].slice().sort(()=>Math.random()-.5);
+ document.getElementById('invbody').innerHTML='<p><b>Melyik országba utazunk?</b> A nyomok '+invCont+' területére vezetnek.</p>'+
+  opts.map(o=>'<p><button class="ans countryans" data-o="'+o+'">'+o+'</button></p>').join('')+'<p id="countrymsg"></p>';
+ document.querySelectorAll('.countryans').forEach(btn=>btn.onclick=e=>{e.stopPropagation();
+  if(btn.dataset.o===countries[invCont][0]){btn.classList.add('good');
+   document.getElementById('countrymsg').textContent='Helyes! Indulunk '+btn.dataset.o+' felé...';
+   setTimeout(travel,1200);}
+  else{btn.classList.add('bad');
+   document.getElementById('countrymsg').textContent=hints[Math.floor(Math.random()*hints.length)];}});}
+function travel(){
+ const b=document.getElementById('invbody');
+ b.innerHTML='<p><b>Utazás...</b></p><div style="height:18px;border:2px solid #8a6d3b;border-radius:999px;overflow:hidden"><div id="travelbar" style="height:100%;width:0;background:linear-gradient(90deg,#8a6238,#d5aa59);transition:width .4s"></div></div><p id="travelmsg">Felszállás...</p>';
+ const steps=['Felszállás...','Úton vagyunk, alattunk a táj változik...','Közeledünk a helyszínhez...','Leszállás. Itt vagyunk!'];
+ let i=0;const iv=setInterval(()=>{i++;
+  document.getElementById('travelbar').style.width=(i*25)+'%';
+  document.getElementById('travelmsg').textContent=steps[Math.min(i-1,3)];
+  if(i>=4){clearInterval(iv);setTimeout(arrival,900);}},1100);}
+
+const gearItems=[['terkep','🗺️ Térkép',''],['zseblampa','🔦 Zseblámpa',''],['elem','🔋 Elem',''],
+['gyufa','🔥 Gyufa',''],['kovako','🪨 Kovakő',''],['kes','🔪 Kés',''],['kulacs','💧 Vizes kulacs',''],
+['csoki','🍫 Csoki',''],['kave','☕ Kávé',''],['fozolap','🍳 Főzőlap',''],['iranytu','🧭 Iránytű',''],
+['pluss','🧸 Plüssállat',''],['tavcso','🔭 Távcső',''],['napszemu','🕶️ Napszemüveg',''],['horgaszbot','🎣 Horgászbot',''],
+['konyv','📖 Könyv',''],['sip','📯 Síp',''],['esokabat','🧥 Esőkabát',''],['konzol','🎮 Játékkonzol','']];
+function openBackpack(){
+ document.getElementById('invest').style.display='block';
+ const packed=JSON.parse(localStorage.getItem('vadleso-backpack')||'[]');
+ document.getElementById('invbody').innerHTML=''+'<p><b>Felszerelés — pakold össze a hátizsákot! ('+packed.length+'/5)</b></p>'+
+  gearItems.map(g=>'<p><button class="ans gearbtn" data-id="'+g[0]+'">'+(packed.includes(g[0])?'✅ ':'⬜ ')+g[1]+'<br><small>'+g[2]+'</small></button></p>').join('')+
+  '';
+ document.querySelectorAll('.gearbtn').forEach(btn=>btn.onclick=e=>{e.stopPropagation();
+  let p=JSON.parse(localStorage.getItem('vadleso-backpack')||'[]');
+  if(p.includes(btn.dataset.id))p=p.filter(x=>x!==btn.dataset.id);else if(p.length<7)p.push(btn.dataset.id);
+  localStorage.setItem('vadleso-backpack',JSON.stringify(p));openBackpack();});}
+
+function arrival(){
+ const packed=JSON.parse(localStorage.getItem('vadleso-backpack')||'[]');
+ const hasMap=packed.includes('terkep');
+ document.getElementById('invbody').innerHTML='<p><b>Leszálltunk.</b> Ez '+countries[invCont][0]+' reptere.</p>'+
+  (hasMap?'<p>A térképeden jelölve van, hol volt a vadkamera — de nem lehet nagyon közel, oda még el kell jutni.</p>'
+         :'<p>...hova is kell menni?</p>')+
+  '<p>Mit tegyünk?</p>'+
+  '<p><button class="ans" id="restbtn">🏨 Szállást keresünk, reggel frissen nekivágunk</button></p>'+
+  '<p><button class="ans" id="gobtn">🥱 Még ma nekivágunk, fáradtan is</button></p>';
+ document.getElementById('restbtn').onclick=e=>{e.stopPropagation();
+  document.getElementById('invbody').innerHTML='<p>Reggel van, kipihentél. Indulunk a vadkamera helye felé...</p>';
+  setTimeout(()=>searchAnimal(false),1800);};
+ document.getElementById('gobtn').onclick=e=>{e.stopPropagation();
+  document.getElementById('invbody').innerHTML='<p>Nagy sóhaj... lecsukódik a szemed, mintha álmos lennél. Csendben kell közelíteni, különben elmenekül!</p>';
+  setTimeout(()=>{if(Math.random()<0.35){
+    document.getElementById('invbody').innerHTML='<p>Egy nagy sóhaj... az állat megriad és elmenekül! Ma már nem találjuk meg. Holnap újra megpróbáljuk, kipihenten.</p><p><button class="ans" id="retrybtn">🌅 Másnap reggel újra</button></p>';
+    document.getElementById('retrybtn').onclick=ev=>{ev.stopPropagation();searchAnimal(false);};
+   }else searchAnimal(true);},2200);};}
+
+function searchAnimal(tired){
+ const packed=JSON.parse(localStorage.getItem('vadleso-backpack')||'[]');
+ let chance=40;const notes=[];
+ if(packed.includes('terkep')){chance+=20;notes.push('A térkép mutatja a vadkamera helyét.');}
+ else notes.push('Térkép nélkül csak találgatsz, merre menj.');
+ if(packed.includes('iranytu')){chance+=10;notes.push('Az iránytű pontos irányt ad.');}
+ const hour=new Date().getHours();
+ const night=hour>=19||hour<6;
+ if(night){if(packed.includes('zseblampa')&&packed.includes('elem')){chance+=10;notes.push('A zseblámpa fényében látsz.');}
+  else if(packed.includes('kes')&&packed.includes('kovako')){chance+=10;notes.push('Fáklyát készítettél késsel és kovakővel.');}
+  else{chance-=15;notes.push('Sötét van, fény nélkül alig látsz.');}}
+ if(tired){chance-=15;notes.push('Fáradt vagy, nagy sóhajok...');}
+ if(packed.includes('sip')){chance-=10;notes.push('A síp hangja elriasztja az állatot.');}
+ const weather=['napos','szeles','esős'][Math.floor(Math.random()*3)];
+ if(weather==='esős'){chance-=10;notes.push('Esik, a nyomok eltűnnek.');}
+ if(weather==='szeles'){chance-=5;notes.push('Szél van, messziről megérzi a szagod.');}
+ if(weather==='napos')notes.push('Napos idő, jól látszanak a nyomok.');
+ document.getElementById('invbody').innerHTML='<p><b>Keresés...</b> Időjárás: '+weather+'</p><p>'+notes.join('<br>')+'</p><p id="searchmsg"></p>';
+ setTimeout(()=>{
+  if(Math.random()*100<chance){document.getElementById('searchmsg').textContent='Megtaláltad! Csendben közelíts 20 méterre...';
+   setTimeout(()=>invPhoto(),1600);}
+  else{document.getElementById('searchmsg').innerHTML='Ma nem találtad meg. Éjszakára kint maradsz... '+(packed.includes('csoki')?'A csoki jól jön vacsorára.':'Éhesen alszol el.')+'<p><button class="ans" id="nextday">🌅 Másnap újra keresem</button></p>';
+   document.getElementById('nextday').onclick=e=>{e.stopPropagation();searchAnimal(false);};}},2200);}
+
+const habitatBase={'Afrika':'Szavanna akácfákkal és itatóval','Dél-Amerika':'Esőerdei folyópart',
+'Ázsia':'Bambuszerdő és hegyoldal','Európa':'Erdőszél mezővel','Észak-Amerika':'Erdő folyóparttal',
+'Ausztrália':'Nyílt füves puszta'};
+function buildHabitatBase(){
+ const opts=[habitatBase[invCont],'Havas hegycsúcs','Sivatag homokdűnékkel'].sort(()=>Math.random()-.5);
+ document.getElementById('invbody').innerHTML='<p><b>Élőhely-építés a helyszínből</b></p><p>A helyszín: '+invCont+'. Még nem tudjuk, melyik állat az, de a helyszínből kiindulva megépítjük az élőhely alapját a rezervátumban. Milyen legyen?</p>'+
+  opts.map(o=>'<p><button class="ans habans" data-o="'+o+'">'+o+'</button></p>').join('')+'<p id="habmsg"></p>';
+ document.querySelectorAll('.habans').forEach(btn=>btn.onclick=e=>{e.stopPropagation();
+  if(btn.dataset.o===habitatBase[invCont]){btn.classList.add('good');
+   document.getElementById('habmsg').innerHTML='Az élőhely alapja elkészült: '+btn.dataset.o+'. <button class="ans" id="habgo">Rácsatlakozunk a vadkamerákra ➡️</button>';
+   document.getElementById('habgo').textContent='Építsük tovább ➡️';document.getElementById('habgo').onclick=ev=>{ev.stopPropagation();habitatSteps(0);};}
+  else{btn.classList.add('bad');
+   document.getElementById('habmsg').textContent='Hm... a helyszín nem ilyen. Gondold át újra!';}});}
+
+function habitatSteps(step){
+ const steps=[
+  ['Víz','Minden állatnak kell víz. Mit építsünk?',['Itató','Patak','Tó']],
+  ['Menedék','Hol bújjon meg, hol pihenjen?',['Nagy fa árnyéka','Bokrok','Sziklaüreg']],
+  ['Táplálék','Mit egyen, amíg megérkezik?',['Friss fű','Levelek és hajtások','Gyümölcsök']]];
+ if(step>=steps.length){
+  document.getElementById('invbody').innerHTML='<p><b>Az élőhely elkészült!</b></p><p>Alap terep, víz, menedék és táplálék várja az állatot. Most rácsatlakozunk a vadkamerákra, hogy kiderüljön, ki költözik ide.</p><p><button class="ans" id="habdone">Vadkamerák ➡️</button></p>';
+  document.getElementById('habdone').onclick=e=>{e.stopPropagation();invRender();};return;}
+ const st=steps[step];
+ document.getElementById('invbody').innerHTML='<p><b>Élőhely-építés: '+st[0]+'</b> ('+(step+1)+'/3)</p><p>'+st[1]+'</p>'+
+  st[2].map(o=>'<p><button class="ans habstep">'+o+'</button></p>').join('');
+ document.querySelectorAll('.habstep').forEach(btn=>btn.onclick=e=>{e.stopPropagation();habitatSteps(step+1);});}
+
+function reserveTour(){
+ let ov=document.getElementById('tourov');
+ if(!ov){ov=document.createElement('div');ov.id='tourov';
+  ov.style.cssText='position:fixed;inset:0;z-index:60;background:#000;display:none';
+  ov.innerHTML='<img src="assets/kep7.jpg" alt="A rezervátum" style="width:100%;height:100%;object-fit:cover">'+
+  '<div style="position:absolute;left:5%;bottom:8%;max-width:80%;padding:12px 16px;background:rgba(0,0,0,.65);color:#fff;border-radius:12px">A rezervátum — itt kapnak új otthont a megmentett állatok.</div>'+
+  '<button id="tourback" style="position:absolute;right:3%;top:3%;width:auto;background:rgba(60,40,20,.9);color:#f4ecd6;border:2px solid #d5aa59;border-radius:999px;padding:6px 12px;font-size:14px">Vissza a szobába</button>';
+  document.body.appendChild(ov);
+  ov.querySelector('#tourback').onclick=e=>{e.stopPropagation();ov.style.display='none';const look=document.getElementById('lookbtn');if(look)look.style.display='';};
+ }
+ ov.style.display='block';const look=document.getElementById('lookbtn');if(look)look.style.display='none';
+}
+document.getElementById('lookbtn').addEventListener('pointerdown',e=>{e.stopPropagation();reserveTour();});
+document.addEventListener('contextmenu',e=>e.preventDefault());
+</script>
+</body>
+</html>
