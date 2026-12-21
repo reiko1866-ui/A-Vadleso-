@@ -38,7 +38,7 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;backgrou
 <section class="screen on" id="intro"><img class="bg" id="introImg" src="assets/kep1.jpg" alt=""><div class="shade"></div><div class="caption" id="introText"></div><button class="hot" id="introTap" style="inset:0" aria-label="Tovább"></button><button class="btn next" id="playBtn" style="display:none;right:50%;transform:translateX(50%);bottom:7%">▶ Indulás</button></section>
 
 <section class="screen" id="gateVideo"><video id="gateVid" src="assets/dron.mp4" playsinline preload="auto"></video><div class="caption" id="gateMsg"></div></section>
-<section class="screen" id="door"><img class="bg" src="assets/kep8.jpg" alt=""><div class="caption">A kunyhó ajtaja előtt állsz.</div><button class="hot" id="handle" style="left:34%;top:39%;width:20%;height:18%" aria-label="Kilincs"></button></section>
+<section class="screen" id="door"><img class="bg" src="assets/ajto-uveg.jpg" alt=""><button class="hot" id="handle" style="left:6%;top:42%;width:52%;height:18%" aria-label="Kilincs"></button></section>
 <section class="screen" id="doorVideo"><video id="doorVid" src="assets/ajto-uj-szoba.mp4" playsinline preload="auto"></video></section>
 
 <section class="screen" id="room"><img class="bg" src="assets/uj-szoba-feliratnelkul.png" alt=""><div id="envCover"></div>
@@ -88,9 +88,9 @@ document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>show('room'));
 $('skip').onclick=()=>show('room');
 
 /* Bevezető */
-const scenes=[['assets/kep1.jpg',''],['assets/kep2.jpg',''],['assets/kep3.jpg','A világ csendes lett.'],['assets/kep4.jpg','De még van, aki emlékszik.'],['assets/kep5.jpg','Kéz a kézben, zászlók nélkül.'],['assets/kep6.jpg','Az O.R.T. minden fajt megment.'],['assets/kep7.jpg','Rád van most szükség. Te vagy az utolsó reménysugár.'],['assets/kep7.jpg','Hiszen te vagy'],['assets/kep7.jpg','A Vadleső']];
+const scenes=[['assets/kep1.jpg',''],['assets/kep2.jpg',''],['assets/kep3.jpg','Az emberiség szinte mindent kiirtott. Az erdők elnémultak, a folyók kiszáradtak, az állatok eltűntek.'],['assets/kep4.jpg','2150-re már alig maradt belőlük. És az emberek végre megértették: ha az állatok elpusztulnak, velük együtt a világ is elvész.'],['assets/kep5.jpg','A nemzetek összefogtak. Kéz a kézben, zászlók nélkül. Egyetlen célért: megmenteni minden fajt, ami még él a Földön.'],['assets/kep6.jpg','Az O.R.T. vállalat szavát adta: minden állatért, ami a Földön van, megtesz mindent, hogy megmentsék az összes fajt.'],['assets/kep7.jpg','Rád van most szükség.<br>Te vagy az utolsó reménysugár.'],['assets/kep7.jpg','Hiszen te vagy'],['assets/kep7.jpg','A Vadleső']];
 let scene=0,sceneLock=false;
-$('introTap').onclick=()=>{if(sceneLock||scene>=scenes.length-1)return;sceneLock=true;scene++;$('introImg').src=scenes[scene][0];$('introText').textContent=scenes[scene][1];if(scene===scenes.length-1)setTimeout(()=>{$('playBtn').style.display='block'},2000);setTimeout(()=>sceneLock=false,450)};
+$('introTap').onclick=()=>{if(sceneLock||scene>=scenes.length-1)return;sceneLock=true;scene++;$('introImg').src=scenes[scene][0];$('introText').innerHTML=scenes[scene][1];$('introText').style.top=scene>=6?'7%':'auto';$('introText').style.bottom=scene>=6?'auto':'9%';$('introText').style.fontSize=scene>=7?'clamp(30px,8vw,44px)':'';if(scene===scenes.length-1)setTimeout(()=>{$('playBtn').style.display='block'},2000);setTimeout(()=>sceneLock=false,450)};
 $('playBtn').onclick=()=>{show('gateVideo');playVideo($('gateVid'),()=>show('door'))};
 function playVideo(v,done){v.currentTime=0;const p=v.play();if(p)p.catch(()=>{toast('A videó nem indult el. Koppints újra!')});v.onended=done;v.onclick=()=>{if(v.paused)v.play()}} 
 $('handle').onclick=()=>{show('doorVideo');playVideo($('doorVid'),()=>{show('room');toast(state.envelopeRead?'Üdv újra a kutatószobában!':'Az asztalon boríték vár.')})};
