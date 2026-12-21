@@ -93,7 +93,7 @@ let scene=0,sceneLock=false;
 $('introTap').onclick=()=>{if(sceneLock||scene>=scenes.length-1)return;sceneLock=true;scene++;$('introImg').src=scenes[scene][0];$('introText').innerHTML=scenes[scene][1];$('introText').style.top=scene>=6?'7%':'auto';$('introText').style.bottom=scene>=6?'auto':'9%';$('introText').style.fontSize=scene>=7?'clamp(30px,8vw,44px)':'';if(scene===scenes.length-1)setTimeout(()=>{$('playBtn').style.display='block'},2000);setTimeout(()=>sceneLock=false,450)};
 $('playBtn').onclick=()=>{show('gateVideo');playVideo($('gateVid'),()=>show('door'))};
 function playVideo(v,done){v.currentTime=0;const p=v.play();if(p)p.catch(()=>{toast('A videó nem indult el. Koppints újra!')});v.onended=done;v.onclick=()=>{if(v.paused)v.play()}} 
-$('handle').onclick=()=>{show('doorVideo');playVideo($('doorVid'),()=>{show('room');toast(state.envelopeRead?'Üdv újra a kutatószobában!':'Az asztalon boríték vár.')})};
+$('handle').onclick=()=>{show('doorVideo');playVideo($('doorVid'),()=>{show('room');})};
 
 /* Szoba */
 function refreshRoom(){$('envCover').style.display=state.envelopeRead?'block':'none';$('envelopeHot').style.display=state.envelopeRead?'none':'block'}
