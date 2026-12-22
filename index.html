@@ -76,6 +76,39 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;backgrou
 .tabBtn{padding:10px 2px;border-radius:10px;border:1.5px solid rgba(110,220,245,.65);background:rgba(10,60,90,.5);color:#dff6ff;font-size:14px;cursor:pointer}
 .tabBtn.sel{background:rgba(40,160,210,.9);color:#fff}
 #tabBody{font-size:16px;line-height:1.45;padding:11px 4px 3px;min-height:74px}
+
+/* Hologram layout fix: flow layout, no absolute collisions */
+#enc.on{display:flex;flex-direction:column;gap:6px;padding:calc(8px + env(safe-area-inset-top)) 4% calc(8px + env(safe-area-inset-bottom));overflow:hidden}
+#holoHead,#holoTitle,#holoHint,#holoTabs{position:relative;z-index:10;left:auto;right:auto;top:auto;bottom:auto;flex:0 0 auto}
+#holoHead h2{font-size:clamp(20px,6vw,26px);margin:1px 0 6px}
+#encSearch{padding:9px 12px}
+#encList{padding:7px 1px 2px}
+.encChip{padding:6px 11px;font-size:14px}
+#holoTitle{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+#holoTitle h3{font-size:clamp(24px,7.5vw,34px);line-height:1.05}
+#holoTitle i{font-size:14px}
+#rescuedBadge{margin-top:0}
+#holoMain{position:relative;z-index:5;flex:1 1 auto;min-height:150px;display:flex;gap:8px;align-items:stretch}
+#holoStage{position:relative;left:auto;top:auto;width:auto;height:auto;flex:1 1 64%;min-width:0}
+#holoPanels{position:relative;right:auto;top:auto;width:auto;flex:0 1 34%;min-width:104px;max-height:100%;overflow-y:auto;gap:7px;padding-right:1px;scrollbar-width:none}
+#holoPanels::-webkit-scrollbar{display:none}
+.holoPanel{padding:7px 8px;flex:0 0 auto}
+.holoPanel .val{font-size:13.5px;overflow-wrap:break-word}
+#holoHint{font-size:12.5px;line-height:1.25}
+#holoTabs{padding:8px}
+.tabBtn{padding:8px 1px;font-size:13px;min-height:40px}
+#tabBody{font-size:14.5px;line-height:1.4;padding:8px 3px 2px;min-height:0;max-height:19dvh;overflow-y:auto}
+#enc .btn.back{position:relative;left:auto;bottom:auto;align-self:flex-start;flex:0 0 auto;padding:8px 16px;font-size:15px}
+@media (max-height:760px){
+ #holoHead .kicker{font-size:10.5px}
+ #holoHead h2{font-size:20px}
+ #encSearch{padding:7px 11px;font-size:15px}
+ .encChip{padding:5px 10px;font-size:13px}
+ #holoTitle h3{font-size:24px}
+ #holoHint{display:none}
+ #tabBody{max-height:15dvh;font-size:13.5px}
+ .holoPanel .val{font-size:12.5px}
+}
 </style></head><body><div id="wrap">
 <button class="btn" id="skip" style="display:none">⏩</button>
 
@@ -104,8 +137,8 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;backgrou
 <div id="holoHead"><div class="kicker">O.R.T. ÁLLATKUTATÓ MODUL</div><h2>Állatok Enciklopédiája</h2>
 <input id="encSearch" type="search" placeholder="Keresés az állatok között…" aria-label="Állat keresése"><div id="encList"></div></div>
 <div id="holoTitle"><h3 id="holoName"></h3><i id="holoLatin"></i><div id="rescuedBadge">★ Megmentve</div></div>
-<div id="holoStage"><img id="holoImg" alt=""><div id="scanLine"></div></div>
-<div id="holoPanels"></div>
+<div id="holoMain"><div id="holoStage"><img id="holoImg" alt=""><div id="scanLine"></div></div>
+<div id="holoPanels"></div></div>
 <div id="holoHint">Húzd ujjal a forgatáshoz • Csípd össze / nyisd szét a nagyításhoz</div>
 <div id="holoTabs"><div id="tabBtns"></div><div id="tabBody"></div></div>
 <button class="btn back" data-back>← Szoba</button></section>
