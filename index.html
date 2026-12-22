@@ -29,20 +29,34 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;backgrou
 #reserveWorld{position:absolute;inset:0;width:220%;height:100%;transition:transform 18s linear}
 #reserveWorld img.taj{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .small{font-size:15px!important}
+#mapView{position:absolute;inset:0;overflow:hidden;touch-action:none;background:#d9c493}
+#mapWorld{position:absolute;width:240%;height:170%;left:-70%;top:-35%;cursor:grab}
+#mapWorld img{width:100%;height:100%;object-fit:cover;pointer-events:none}
+#pencilX{position:absolute;z-index:6;font-size:54px;font-weight:bold;color:#8a1f1f;text-shadow:0 0 3px #fff;transform:translate(-50%,-50%) rotate(-6deg);display:none;pointer-events:none;font-family:Georgia,serif}
+.holo{background:linear-gradient(rgba(10,50,60,.92),rgba(8,35,50,.94));color:#c9f2ff;border:3px solid #57c8dd;border-radius:18px;box-shadow:0 0 34px rgba(80,200,225,.55),inset 0 0 40px rgba(80,200,225,.18)}
+.holo h2{color:#aeeaff}.holo img{border-color:#57c8dd}
+#encSearch{width:100%;padding:12px;font:inherit;font-size:18px;border-radius:12px;border:2px solid #57c8dd;background:rgba(0,20,30,.7);color:#e8fbff;margin-bottom:10px}
+.encRow{display:block;width:100%;text-align:left;margin:7px 0;padding:11px;border:2px solid #57c8dd;border-radius:12px;background:rgba(20,80,100,.55);color:#e8fbff;font:inherit;font-size:17px}
+#travelMap{position:absolute;inset:0;overflow:hidden;background:#d9c493}
+#travelMap img{position:absolute;width:240%;height:170%;left:-95%;top:-30%;object-fit:cover}
+#routeSvg{position:absolute;inset:0;width:100%;height:100%;z-index:4}
+#plane{position:absolute;z-index:5;width:44px;height:44px;margin:-22px;transition:none}
+#fadeBlack{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;z-index:50;transition:opacity 1.2s}
+#reactBtn{position:absolute;z-index:20;right:50%;transform:translateX(50%);bottom:16%;display:none}
+.shootBtn2{position:absolute;width:64px;height:64px;border-radius:50%;border:3px solid #d5aa59;background:rgba(62,42,20,.92);color:#fff;font-size:15px}
 </style></head><body><div id="wrap">
 <button class="btn" id="skip" style="display:none">⏩</button>
 
 <section class="screen on" id="intro"><img class="bg" id="introImg" src="assets/kep1.jpg" alt=""><div class="shade"></div><div class="caption" id="introText"></div><button class="hot" id="introTap" style="inset:0" aria-label="Tovább"></button><button class="btn next" id="playBtn" style="display:none;right:50%;transform:translateX(50%);bottom:7%">▶ Indulás</button></section>
 
 <section class="screen" id="gateVideo"><video id="gateVid" src="assets/dron.mp4" playsinline preload="auto"></video><div class="caption" id="gateMsg"></div></section>
-<section class="screen" id="door"><img class="bg" src="assets/ajto-uveg.jpg" alt=""><button class="hot" id="handle" style="left:6%;top:42%;width:52%;height:18%" aria-label="Kilincs"></button></section>
+<section class="screen" id="door"><img class="bg" src="assets/ajto-csukott.jpg" alt=""><button class="hot" id="handle" style="left:58%;top:52%;width:42%;height:22%" aria-label="Kilincs"></button></section>
 <section class="screen" id="doorVideo"><video id="doorVid" src="assets/ajto-uj-szoba.mp4" playsinline preload="auto"></video></section>
 
 <section class="screen" id="room"><img class="bg" id="roomBg" src="assets/uj-szoba-feliratnelkul.png" alt="">
-<button class="btn" id="lookBtn">Nézzünk körbe</button>
 <button class="hot" data-act="enc" style="left:17%;top:13%;width:34%;height:19%" aria-label="Állatok Enciklopédiája"></button>
 <button class="hot" data-act="map" style="left:17%;top:33%;width:32%;height:20%" aria-label="Expedíciók térkép"></button>
-<button class="hot" data-act="window" style="left:60%;top:13%;width:40%;height:30%" aria-label="Ablak"></button>
+<button class="hot" data-act="window" style="left:60%;top:13%;width:40%;height:30%" aria-label="Ablak, sas és hegy: nézzünk körbe a rezervátumban"></button>
 <button class="hot" data-act="holo" style="left:69%;top:44%;width:31%;height:15%" aria-label="Mentőprofil"></button>
 <button class="hot" data-act="notebook" style="left:3%;top:79%;width:37%;height:12%" aria-label="Jegyzettömb"></button>
 <button class="hot" data-act="envelope" id="envelopeHot" style="left:41%;top:80%;width:27%;height:8%" aria-label="Küldetési boríték"></button>
@@ -50,29 +64,30 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;backgrou
 <button class="hot" data-act="binoculars" style="left:60%;top:68%;width:18%;height:10%" aria-label="Távcső"></button>
 </section>
 
-<section class="screen" id="letter"><img class="bg" src="assets/uj-szoba-feliratnelkul.png" alt=""><div class="panel"><h2>O.R.T. küldetés</h2><img src="assets/allat/panda.jpg" alt="Óriáspanda"><p><b>Állat:</b> óriáspanda<br><b>Ország:</b> Kína<br><b>Élőhely:</b> bambuszerdő</p><p>Egyetlen jó fénykép elég a faj megmentéséhez. A küldetést a jegyzettömbben is megtalálod.</p></div><button class="btn back" data-back>← Szoba</button></section>
+<section class="screen" id="letter"><img class="bg" id="letterBg" src="assets/uj-szoba-feliratnelkul.png" alt=""><div class="panel"><h2>O.R.T. küldetés</h2><img src="assets/allat/panda.jpg" alt="Óriáspanda"><p><b>Állat:</b> óriáspanda<br><b>Ország:</b> Kína<br><b>Élőhely:</b> bambuszerdő</p><p>Egyetlen jó fénykép elég a faj megmentéséhez. A küldetést a jegyzettömbben is megtalálod.</p></div><button class="btn back" data-back>← Szoba</button></section>
 
-<section class="screen" id="notebook"><img class="bg" src="assets/uj-szoba-feliratnelkul.png" alt=""><div class="panel" id="noteBody"></div><button class="btn back" data-back>← Szoba</button></section>
+<section class="screen" id="notebook"><img class="bg" id="noteBg" src="assets/uj-szoba-boritek-nelkul.jpg" alt=""><div class="panel" id="noteBody"></div><button class="btn back" data-back>← Szoba</button></section>
 
-<section class="screen" id="enc"><img class="bg" src="assets/uj-szoba-feliratnelkul.png" alt=""><div class="panel"><h2>Állatok Enciklopédiája</h2><img src="assets/allat/panda.jpg" alt="Óriáspanda"><p><b>Óriáspanda</b></p><p><b>Ország:</b> Kína<br><b>Élőhely:</b> bambuszerdő<br><b>Tápláléka:</b> bambusz<br><b>Aktív:</b> hajnalban és alkonyatkor</p><p id="encSaved" class="small"></p></div><button class="btn back" data-back>← Szoba</button></section>
+<section class="screen" id="enc"><img class="bg" id="encBg" src="assets/uj-szoba-boritek-nelkul.jpg" alt=""><div class="panel holo"><h2>Állatok Enciklopédiája</h2><input id="encSearch" type="search" placeholder="Keresés az állatok között…" aria-label="Állat keresése"><div id="encList"></div><div id="encDetail"></div><p id="encSaved" class="small"></p></div><button class="btn back" data-back>← Szoba</button></section>
 
-<section class="screen" id="map"><img class="bg" src="assets/kep10.jpg" alt=""><div class="caption" style="bottom:15%">Keresd meg Kínát a térképen!</div><button class="hot" id="china" style="left:69%;top:35%;width:17%;height:16%" aria-label="Kína"></button><button class="hot" id="mapWrong" style="left:0;top:18%;width:68%;height:62%" aria-label="Térkép"></button><button class="btn back" data-back>← Szoba</button></section>
+<section class="screen" id="map"><div id="mapView"><div id="mapWorld"><img src="assets/kep10.jpg" alt=""><div id="pencilX">✕</div></div></div><div class="caption" id="mapText" style="bottom:13%">Húzd a térképet, keresd meg Kínát, majd koppints rá: ceruzával X-et teszünk oda — ide megyek!</div><button class="btn back" data-back>← Szoba</button></section>
 
-<section class="screen" id="pack"><img class="bg" src="assets/uj-szoba-feliratnelkul.png" alt=""><div class="panel"><h2>Felszerelés</h2><p id="weatherText">Időjárás ellenőrzése Kínában…</p><div id="packBar"><div id="packFill"></div></div><p id="packText"></p><div id="packGrid"></div></div><button class="btn back" data-back>← Szoba</button><button class="btn next" id="travelBtn">Indulás Kínába →</button></section>
+<section class="screen" id="pack"><img class="bg" src="assets/uj-szoba-feliratnelkul.png" alt=""><div class="panel"><h2>Felszerelés</h2><p id="weatherText">Időjárás ellenőrzése Kínában…</p><div id="packBar"><div id="packFill"></div></div><p id="packText"></p><div id="packGrid"></div></div><button class="btn back" data-back>← Szoba</button><button class="btn next" id="travelBtn">Mehetünk? Indulás →</button></section>
 
-<section class="screen" id="travel"><img class="bg" src="assets/kep7.jpg" alt=""><div class="shade"></div><div class="caption" id="travelText">Felszállunk…</div></section>
+<section class="screen" id="exitVideo"><video id="exitVid" src="assets/kisetalas.mp4" playsinline preload="auto"></video></section>
+<section class="screen" id="travel"><div id="travelMap"><img src="assets/kep10.jpg" alt=""><svg id="routeSvg" viewBox="0 0 100 100" preserveAspectRatio="none"><path id="routePath" d="M18,38 Q38,18 52,34 T84,44" fill="none" stroke="#8a1f1f" stroke-width="1.1" stroke-dasharray="2.4 1.8"/></svg><svg id="plane" viewBox="0 0 24 24"><path d="M2 12 L22 3 L15 21 L11 14 Z" fill="#fff7e0" stroke="#7a5a2e" stroke-width="1.2"/></svg></div><div class="shade"></div><div class="caption" id="travelText">Indulunk…</div><button class="btn" id="reactBtn">Átszállás! Koppints időben!</button></section>
 
 <section class="screen" id="mini"><div id="photoScene"></div><div class="caption" id="miniText" style="bottom:auto;top:7%">Kövesd a bambusznyomokat sorban!</div><div id="track"></div><button class="btn back" data-back>← Szoba</button></section>
 
 <section class="screen" id="photo"><div id="photoScene2" style="position:absolute;inset:0;overflow:hidden;background:linear-gradient(#bcd7a8,#47652a)"></div><img id="pandaMove" src="assets/allat/panda.jpg" alt="Óriáspanda"><div id="frame"></div><div class="caption" style="bottom:16%" id="photoText">Várj csendben… akkor fényképezz, amikor a panda a keretben van!</div><button class="btn next" id="shootBtn" style="right:50%;transform:translateX(50%);bottom:6%">Fénykép</button></section>
 
-<section class="screen" id="return"><img class="bg" src="assets/kep7.jpg" alt=""><div class="shade"></div><div class="caption" id="returnText"></div><button class="btn next" id="habitatBtn" style="display:none">Élőhely kialakítása →</button></section>
+<section class="screen" id="return"><img class="bg" src="assets/rezervatum-panda.jpg" alt=""><div class="shade"></div><div class="caption" id="returnText"></div><button class="btn next" id="habitatBtn" style="display:none">Élőhely kialakítása →</button></section>
 
 <section class="screen" id="habitat"><img class="bg" src="assets/rezervatum-panda.jpg" alt=""><div class="panel" style="top:6%"><h2>A panda élőhelye</h2><p id="habText">A panda biztonságban megérkezett. Most alakítsd ki az élőhelyét.</p><div id="habChoices"></div></div><button class="btn back" data-back>← Szoba</button></section>
 
 <section class="screen" id="reserve"><div id="reserveWorld"><img class="taj" src="assets/rezervatum-taj.jpg" alt=""></div><div class="caption" style="bottom:12%">A rezervátum — a megmentett állatok a saját élőhelyükön.</div><button class="btn back" id="recallBtn">Drón visszahívása</button></section>
 
-<div id="toast"></div>
+<div id="fadeBlack"></div><div id="toast"></div>
 </div>
 <script>
 const $=id=>document.getElementById(id);
@@ -93,23 +108,47 @@ function playVideo(v,done){v.currentTime=0;const p=v.play();if(p)p.catch(()=>{to
 $('handle').onclick=()=>{show('doorVideo');playVideo($('doorVid'),()=>{show('room');})};
 
 /* Szoba */
-function refreshRoom(){$('roomBg').src=state.envelopeRead?'assets/uj-szoba-boritek-nelkul.jpg':'assets/uj-szoba-feliratnelkul.png';$('envelopeHot').style.display=state.envelopeRead?'none':'block'}
+function refreshRoom(){const bg=state.envelopeRead?'assets/uj-szoba-boritek-nelkul.jpg':'assets/uj-szoba-feliratnelkul.png';$('roomBg').src=bg;$('noteBg').src='assets/uj-szoba-boritek-nelkul.jpg';$('letterBg').src=bg;$('encBg').src='assets/uj-szoba-boritek-nelkul.jpg';$('envelopeHot').style.display=state.envelopeRead?'none':'block'}
 document.querySelectorAll('#room .hot').forEach(b=>b.onclick=()=>{
  const a=b.dataset.act;
  if(a==='envelope'){$('letter').classList.add('on');show('letter');state.envelopeRead=true;save()}
  else if(a==='notebook'){renderNotebook();show('notebook')}
- else if(a==='enc'){$('encSaved').textContent=state.photo?'A saját fényképed alapján az óriáspanda megmentve.':'';show('enc')}
+ else if(a==='enc'){renderEnc('');$('encSaved').textContent=state.photo?'A saját fényképed alapján az óriáspanda megmentve.':'';show('enc')}
  else if(a==='map'){if(!state.envelopeRead)toast('Előbb olvasd el az asztalon lévő borítékot!');else show('map')}
  else if(a==='backpack'){if(!state.china)toast('Előbb keresd meg Kínát a térképen!');else{show('pack');loadWeather()}}
  else if(a==='window'||a==='holo')startReserve();
  else if(a==='binoculars')toast(state.rescued.length?('Megmentett állatok: '+state.rescued.length+'. A támogatók 15 állat után érkeznek.'):'A támogatók 15 megmentett állat után érkeznek.');
 });
-$('lookBtn').onclick=startReserve;
 function renderNotebook(){$('noteBody').innerHTML=state.envelopeRead?'<h2>Jegyzettömb</h2><img src="assets/allat/panda.jpg" alt="Óriáspanda"><p><b>Küldetés:</b> óriáspanda</p><p>Ország: Kína<br>Élőhely: bambuszerdő</p><p>'+(state.photo?'A fénykép elkészült, a panda megmentve.':'Keresd meg Kínát a térképen, pakolj, majd fényképezd le a pandát.')+'</p>':'<h2>Jegyzettömb</h2><p>Még nincs küldetés. Nézz körül az asztalon!</p>'}
 
-/* Térkép */
-$('mapWrong').onclick=e=>{const r=$('map').getBoundingClientRect(),x=(e.clientX-r.left)/r.width;toast(x<.45?'Még egy kicsit arrébb… kelet felé!':'Hm… lehet, akkor én tudom rosszul?? Kína Ázsia keleti részén van.')};
-$('china').onclick=()=>{state.china=true;save();toast('Megvan: Kína! Most pakold össze a hátizsákot.');setTimeout(()=>show('room'),900)};
+
+/* Enciklopédia a hologram táblán, kereshető — 1,5 millió fajt nem lapozunk végig */
+const ANIMALS=[
+{name:'Óriáspanda',latin:'Ailuropoda melanoleuca',img:'assets/allat/panda.jpg',country:'Kína',habitat:'Bambuszerdő, hegyvidéki erdők',food:'99%-ban bambusz, néha tojás, kisebb állatok',active:'Hajnalban és alkonyatkor',size:'120–190 cm',weight:'70–160 kg',lifespan:'Vadon 14–20 év',status:'Sebezhető (Vulnerable)',facts:'A hüvelykujja valójában megnagyobbodott csuklócsont, ezzel fogja a bambuszt. Naponta akár 14 órát eszik, és a bundája mintája a hóban és árnyékban is álcázza.'},
+{name:'Vörös róka',latin:'Vulpes vulpes',country:'Európa',habitat:'Erdőszél, mező',food:'Egér, nyúl, madár',active:'Alkonyatkor és éjjel',size:'62–112 cm',weight:'4–14 kg',lifespan:'2–5 év',status:'Nem veszélyeztetett',facts:'Kiváló hallásával a hó alatt is meghallja az egeret.'},
+{name:'Afrikai elefánt',latin:'Loxodonta africana',country:'Afrika',habitat:'Szavanna, erdő',food:'Fű, levél, gyümölcs',active:'Nappal',size:'500–750 cm',weight:'3000–6000 kg',lifespan:'60–70 év',status:'Veszélyeztetett',facts:'Az ormánya több tízezer izomból áll.'},
+{name:'Zöld anakonda',latin:'Eunectes murinus',country:'Dél-Amerika',habitat:'Esőerdei folyók, mocsarak',food:'Hal, madár, emlős',active:'Főleg éjjel',size:'300–500 cm',weight:'30–70 kg',lifespan:'10–30 év',status:'Nem veszélyeztetett',facts:'A világ egyik legnehezebb kígyója, szinte némán mozog.'},
+{name:'Vörös kenguru',latin:'Osphranter rufus',country:'Ausztrália',habitat:'Nyílt füves puszták',food:'Fű, levél',active:'Hajnalban és alkonyatkor',size:'130–160 cm',weight:'18–90 kg',lifespan:'12–23 év',status:'Nem veszélyeztetett',facts:'Egy ugrása akár 9 méter is lehet.'},
+{name:'Amerikai bölény',latin:'Bison bison',country:'Észak-Amerika',habitat:'Préri',food:'Fű',active:'Nappal',size:'210–380 cm',weight:'360–1000 kg',lifespan:'15–20 év',status:'Majdnem veszélyeztetett',facts:'Észak-Amerika legnagyobb szárazföldi állata.'}];
+function renderEnc(q){q=(q||'').toLowerCase();const list=ANIMALS.filter(a=>!q||a.name.toLowerCase().includes(q)||a.latin.toLowerCase().includes(q)||a.country.toLowerCase().includes(q));
+ $('encList').innerHTML=list.length?list.map(a=>'<button class="encRow" data-enc="'+a.name+'">'+a.name+' <span class="small">('+a.latin+') — '+a.country+'</span></button>').join(''):'<p>Nincs ilyen állat a keresésben. Próbáld másképp!</p>';
+ document.querySelectorAll('[data-enc]').forEach(b=>b.onclick=()=>showAnimal(ANIMALS.find(a=>a.name===b.dataset.enc)))}
+function showAnimal(a){$('encDetail').innerHTML=(a.img?'<img src="'+a.img+'" alt="'+a.name+'">':'')+'<p><b>'+a.name+'</b> <i>'+a.latin+'</i></p><p><b>Ország:</b> '+a.country+'<br><b>Élőhely:</b> '+a.habitat+'<br><b>Tápláléka:</b> '+a.food+'<br><b>Aktív:</b> '+a.active+'<br><b>Méret:</b> '+a.size+'<br><b>Súly:</b> '+a.weight+'<br><b>Élettartam:</b> '+a.lifespan+'<br><b>Veszélyeztetettség:</b> '+a.status+'</p><p><b>Érdekesség:</b> '+a.facts+'</p>'}
+$('encSearch').addEventListener('input',e=>renderEnc(e.target.value));
+
+/* Térkép: nagyobb, húzható, ceruza-X */
+let mapX=-70,mapY=-35,drag=null,moved=0;
+function applyMap(){mapX=Math.max(-140,Math.min(0,mapX));mapY=Math.max(-70,Math.min(0,mapY));$('mapWorld').style.left=mapX+'%';$('mapWorld').style.top=mapY+'%'}
+const mv=$('mapView');
+mv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,mx:mapX,my:mapY};moved=0;mv.setPointerCapture(e.pointerId)});
+mv.addEventListener('pointermove',e=>{if(!drag)return;const r=mv.getBoundingClientRect();const dx=(e.clientX-drag.x)/r.width*100,dy=(e.clientY-drag.y)/r.height*100;moved=Math.max(moved,Math.abs(e.clientX-drag.x)+Math.abs(e.clientY-drag.y));mapX=drag.mx+dx;mapY=drag.my+dy;applyMap()});
+mv.addEventListener('pointerup',e=>{if(!drag)return;const wasDrag=moved>14;drag=null;if(wasDrag)return;
+ const wr=$('mapWorld').getBoundingClientRect();const px=(e.clientX-wr.left)/wr.width*100,py=(e.clientY-wr.top)/wr.height*100;
+ /* Kína a festett térképen kb. x 62-82%, y 30-48% a teljes térképképhez mérve */
+ if(px>60&&px<84&&py>28&&py<50){const x=$('pencilX');x.style.left=px+'%';x.style.top=py+'%';x.style.display='block';state.china=true;save();
+  $('mapText').textContent='Megvan: Kína! Ceruzával X-et tettél rá: ide megyek. Most pakold össze a hátizsákot.';setTimeout(()=>show('room'),1800)}
+ else toast(px<55?'Még egy kicsit arrébb… kelet felé! Húzd a térképet!':'Hm… lehet, akkor én tudom rosszul?? Kína Ázsia keleti részén van.')});
+applyMap();
 
 /* Hátizsák: minden tárgy saját képpel és mérettel */
 const items=[
@@ -131,15 +170,46 @@ async function loadWeather(){try{const r=await fetch('https://api.open-meteo.com
  catch(e){$('weatherText').textContent='Az időjárást most nem sikerült lekérdezni. Esőkabátot azért érdemes vinni.'}}
 $('travelBtn').onclick=()=>{if(!state.packed.length){toast('Üres hátizsákkal nem indulunk!');return}
  if(raining&&!state.packed.includes('esokabat'))toast('Esik Kínában, és nincs esőkabát — nehezebb lesz a keresés!');
- show('travel');const steps=['Felszállunk…','Úton vagyunk Kína felé…','Közeledünk a bambuszerdőhöz…','Leszálltunk. Csendben indulunk.'];let i=0;$('travelText').textContent=steps[0];
- const t=setInterval(()=>{i++;if(i<steps.length)$('travelText').textContent=steps[i];else{clearInterval(t);startMini()}},1500)};
+ show('exitVideo');playVideo($('exitVid'),()=>{const f=$('fadeBlack');f.style.opacity='1';
+  setTimeout(()=>{startTravel();f.style.opacity='0'},1300)})};
+/* Utazás: valódi térképen repülés + átszállás. Kína távoli ország (másik kontinens), ezért átszállós reakció-játék is van. */
+function startTravel(){show('travel');const plane=$('plane'),txt=$('travelText'),btn=$('reactBtn');btn.style.display='none';
+ const pts=[[18,38],[52,34],[84,44]];let leg=0,t0=performance.now();const LEG=4200;let waiting=false,reacted=false;
+ txt.textContent='Felszállunk Magyarország felett…';
+ function frame(now){if(waiting){requestAnimationFrame(frame);return}
+  const p=Math.min(1,(now-t0)/LEG);const a=pts[leg],b=pts[leg+1];
+  const x=a[0]+(b[0]-a[0])*p,y=a[1]+(b[1]-a[1])*p-Math.sin(p*Math.PI)*9;
+  plane.style.left=x+'%';plane.style.top=y+'%';plane.style.transform='rotate('+(leg===0?18:38)+'deg)';
+  if(p>=1){if(leg===0){leg=1;waiting=true;reacted=false;txt.textContent='Átszállás! Koppints időben, hogy elérd a következő gépet!';btn.style.display='block';
+    const deadline=setTimeout(()=>{if(!reacted){btn.style.display='none';txt.textContent='Lekésted a gépet… várni kell a következőre.';setTimeout(()=>{txt.textContent='Itt a következő gép, indulunk tovább Kína felé!';waiting=false;t0=performance.now()},2600)}},2200);
+    btn.onclick=()=>{reacted=true;clearTimeout(deadline);btn.style.display='none';txt.textContent='Elérted a gépet! Repülünk tovább Kína felé…';waiting=false;t0=performance.now()}}
+   else{txt.textContent='Leszálltunk Kínában. Csendben indulunk a bambuszerdőbe.';setTimeout(startMini,1600);return}}
+  requestAnimationFrame(frame)}
+ requestAnimationFrame(frame)}
 
 /* Mini játék: bambusznyomok sorban */
 function startMini(){show('mini');const scene=$('photoScene');scene.innerHTML='';for(let i=0;i<7;i++){const b=document.createElement('div');b.className='bamboo';b.style.left=(i*14+2)+'%';scene.appendChild(b)}
  const tr=$('track');tr.innerHTML='';let next=1;const pos=[[4,20],[24,0],[44,26],[64,4],[84,22]];
  pos.forEach((p,i)=>{const b=document.createElement('button');b.className='shoot';b.textContent=i+1;b.style.left=p[0]+'%';b.style.top=p[1]+'px';
-  b.onclick=()=>{if(i+1===next){b.style.background='#5d7d3c';next++;if(next>5){$('miniText').textContent='Megtaláltad a panda nyomait!';setTimeout(startPhoto,1000)}}else toast('Csendben, sorban kövesd a nyomokat!')};tr.appendChild(b)});
+  b.onclick=()=>{if(i+1===next){b.style.background='#5d7d3c';next++;if(next>5){$('miniText').textContent='Megtaláltad a panda nyomait!';setTimeout(startShootGame,1000)}}else toast('Csendben, sorban kövesd a nyomokat!')};tr.appendChild(b)});
  $('miniText').textContent='Kövesd a bambusznyomokat sorban!'+(raining&&!state.packed.includes('esokabat')?' Esőben, esőkabát nélkül nehezebb…':'')}
+
+
+/* Mini játék 2: bambuszhajtások gyűjtése */
+function startShootGame(){show('mini');const scene=$('photoScene');scene.innerHTML='';for(let i=0;i<7;i++){const b=document.createElement('div');b.className='bamboo';b.style.left=(i*14+2)+'%';scene.appendChild(b)}
+ const tr=$('track');tr.innerHTML='';let got=0;$('miniText').textContent='Gyűjts 5 friss bambuszhajtást a pandának! Koppints rájuk, mielőtt eltűnnek!';
+ function spawn(){if(got>=5){$('miniText').textContent='Megvan az 5 hajtás! Most csendben közelítsünk…';setTimeout(startQuietGame,1100);return}
+  const b=document.createElement('button');b.className='shootBtn2';b.textContent='hajtás';b.style.left=(5+Math.random()*78)+'%';b.style.top=(Math.random()*40)+'px';
+  let done=false;b.onclick=()=>{if(done)return;done=true;got++;b.remove();$('miniText').textContent='Hajtások: '+got+' / 5';spawn()};
+  tr.appendChild(b);setTimeout(()=>{if(!done){done=true;b.remove();spawn()}},1700)}
+ spawn()}
+/* Mini játék 3: csendes lépések — csak amikor a panda eszik, lépj */
+function startQuietGame(){show('mini');const tr=$('track');tr.innerHTML='';let steps=0,eating=true;
+ $('miniText').textContent='A panda eszik… ilyenkor lépj csendben! Ha felnéz, várj!';
+ const b=document.createElement('button');b.className='shootBtn2';b.textContent='Lépés';b.style.left='42%';b.style.top='10px';tr.appendChild(b);
+ const iv=setInterval(()=>{eating=!eating;$('miniText').textContent=eating?'A panda eszik… most lépj! ('+steps+'/4)':'A panda felnéz… várj csendben! ('+steps+'/4)'},1500);
+ b.onclick=()=>{if(eating){steps++;if(steps>=4){clearInterval(iv);$('miniText').textContent='Elég közel vagyunk. Jöhet a fényképezés!';setTimeout(startPhoto,1100)}else $('miniText').textContent='Jó lépés! ('+steps+'/4)'}
+  else{steps=Math.max(0,steps-1);toast('Zajt csaptál! A panda megijedt, lépj vissza egyet.')}}}
 
 /* Fényképezés kihívás */
 let photoAnim,startT;
