@@ -44,6 +44,38 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;backgrou
 #fadeBlack{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;z-index:50;transition:opacity 1.2s}
 #reactBtn{position:absolute;z-index:20;right:50%;transform:translateX(50%);bottom:16%;display:none}
 .shootBtn2{position:absolute;width:64px;height:64px;border-radius:50%;border:3px solid #d5aa59;background:rgba(62,42,20,.92);color:#fff;font-size:15px}
+
+#enc{background:radial-gradient(120% 90% at 50% 30%,#0a2c44,#04101e 70%);color:#e6f8ff;font-family:system-ui,sans-serif}
+#enc .bg{opacity:.28}
+#holoHead{position:absolute;z-index:10;left:5%;right:5%;top:calc(2% + env(safe-area-inset-top))}
+#holoHead .kicker{letter-spacing:.18em;font-size:12px;color:#8fe3ff}
+#holoHead h2{margin:2px 0 8px;font-size:26px;color:#eaf9ff;text-shadow:0 0 14px rgba(80,200,255,.8)}
+#encSearch{width:100%;padding:11px 14px;font-size:16px;border-radius:12px;border:1.5px solid #57c8dd;background:rgba(0,25,40,.75);color:#e8fbff}
+#encList{display:flex;gap:7px;overflow-x:auto;padding:9px 1px 3px;scrollbar-width:none}
+#encList::-webkit-scrollbar{display:none}
+.encChip{flex:0 0 auto;padding:8px 13px;border-radius:999px;border:1.5px solid rgba(110,220,245,.7);background:rgba(10,60,90,.55);color:#dff6ff;font-size:15px;cursor:pointer}
+.encChip.sel{background:rgba(40,160,210,.85);color:#fff;box-shadow:0 0 16px rgba(80,200,255,.7)}
+#holoTitle{position:absolute;z-index:10;left:5%;top:23%}
+#holoTitle h3{margin:0;font-size:34px;color:#fff;text-shadow:0 0 16px rgba(80,200,255,.9)}
+#holoTitle i{color:#9fe6ff;font-size:16px}
+#rescuedBadge{display:none;margin-top:6px;padding:4px 11px;border-radius:999px;background:rgba(120,85,10,.85);border:1.5px solid #ffd76a;color:#ffe9a8;font-size:14px;width:max-content}
+#holoStage{position:absolute;z-index:5;left:0;top:30%;width:66%;height:37%;touch-action:none;perspective:800px;cursor:grab}
+#holoImg{position:absolute;inset:0;width:100%;height:92%;object-fit:contain;mix-blend-mode:screen;filter:drop-shadow(0 0 18px rgba(60,190,255,.75));transform-style:preserve-3d;pointer-events:none}
+#holoImg.gold{filter:sepia(.9) saturate(2.4) hue-rotate(-18deg) drop-shadow(0 0 20px rgba(255,200,80,.9))}
+#scanLine{position:absolute;left:6%;right:6%;height:2px;background:#bdf3ff;box-shadow:0 0 12px 3px rgba(110,220,255,.9);animation:scan 3.6s ease-in-out infinite alternate;pointer-events:none}
+@keyframes scan{from{top:4%}to{top:88%}}
+.holoRing{position:absolute;left:14%;right:14%;bottom:1%;height:34px;border:2px solid rgba(110,220,255,.75);border-radius:50%;box-shadow:0 0 18px rgba(80,200,255,.6),inset 0 0 18px rgba(80,200,255,.35);pointer-events:none}
+.holoRing.r2{left:24%;right:24%;bottom:4%;height:24px;opacity:.7}
+#holoPanels{position:absolute;z-index:10;right:3%;top:31%;width:29%;display:flex;flex-direction:column;gap:9px}
+.holoPanel{border:1.5px solid rgba(110,220,245,.75);border-radius:12px;background:rgba(6,45,70,.68);padding:9px 10px;box-shadow:0 0 16px rgba(60,180,230,.35)}
+.holoPanel .lab{font-size:11px;letter-spacing:.14em;color:#8fe3ff}
+.holoPanel .val{font-size:15px;line-height:1.3;color:#fff;margin-top:2px}
+#holoHint{position:absolute;z-index:10;left:5%;right:5%;top:68.5%;font-size:14px;color:#bfeaff;text-align:center}
+#holoTabs{position:absolute;z-index:10;left:4%;right:4%;bottom:calc(11% + env(safe-area-inset-bottom));border:1.5px solid rgba(110,220,245,.7);border-radius:14px;background:rgba(4,30,50,.82);padding:10px}
+#tabBtns{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.tabBtn{padding:10px 2px;border-radius:10px;border:1.5px solid rgba(110,220,245,.65);background:rgba(10,60,90,.5);color:#dff6ff;font-size:14px;cursor:pointer}
+.tabBtn.sel{background:rgba(40,160,210,.9);color:#fff}
+#tabBody{font-size:16px;line-height:1.45;padding:11px 4px 3px;min-height:74px}
 </style></head><body><div id="wrap">
 <button class="btn" id="skip" style="display:none">⏩</button>
 
@@ -68,7 +100,15 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;backgrou
 
 <section class="screen" id="notebook"><img class="bg" id="noteBg" src="assets/uj-szoba-boritek-nelkul.jpg" alt=""><div class="panel" id="noteBody"></div><button class="btn back" data-back>← Szoba</button></section>
 
-<section class="screen" id="enc"><img class="bg" id="encBg" src="assets/enc-hologram.jpg" alt=""><div class="panel holo"><h2>Állatok Enciklopédiája</h2><input id="encSearch" type="search" placeholder="Keresés az állatok között…" aria-label="Állat keresése"><div id="encList"></div><div id="encDetail"></div><p id="encSaved" class="small"></p></div><button class="btn back" data-back>← Szoba</button></section>
+<section class="screen" id="enc"><img class="bg" src="assets/enc-hologram.jpg" alt="">
+<div id="holoHead"><div class="kicker">O.R.T. ÁLLATKUTATÓ MODUL</div><h2>Állatok Enciklopédiája</h2>
+<input id="encSearch" type="search" placeholder="Keresés az állatok között…" aria-label="Állat keresése"><div id="encList"></div></div>
+<div id="holoTitle"><h3 id="holoName"></h3><i id="holoLatin"></i><div id="rescuedBadge">★ Megmentve</div></div>
+<div id="holoStage"><img id="holoImg" alt=""><div id="scanLine"></div></div>
+<div id="holoPanels"></div>
+<div id="holoHint">Húzd ujjal a forgatáshoz • Csípd össze / nyisd szét a nagyításhoz</div>
+<div id="holoTabs"><div id="tabBtns"></div><div id="tabBody"></div></div>
+<button class="btn back" data-back>← Szoba</button></section>
 
 <section class="screen" id="map"><div id="mapView"><div id="mapWorld"><img src="assets/kep10.jpg" alt=""><div id="pencilX">✕</div></div></div><div class="caption" id="mapText" style="bottom:13%">Húzd a térképet, keresd meg Kínát, majd koppints rá: ceruzával X-et teszünk oda — ide megyek!</div><button class="btn back" data-back>← Szoba</button></section>
 
@@ -113,7 +153,7 @@ document.querySelectorAll('#room .hot').forEach(b=>b.onclick=()=>{
  const a=b.dataset.act;
  if(a==='envelope'){$('letter').classList.add('on');show('letter');state.envelopeRead=true;save()}
  else if(a==='notebook'){renderNotebook();show('notebook')}
- else if(a==='enc'){renderEnc('');$('encSaved').textContent=state.photo?'A saját fényképed alapján az óriáspanda megmentve.':'';show('enc')}
+ else if(a==='enc'){$('encSearch').value='';showAnimal(holoAnimal);show('enc')}
  else if(a==='map'){if(!state.envelopeRead)toast('Előbb olvasd el az asztalon lévő borítékot!');else show('map')}
  else if(a==='backpack'){if(!state.china)toast('Előbb keresd meg Kínát a térképen!');else{show('pack');loadWeather()}}
  else if(a==='window'||a==='holo')startReserve();
@@ -124,17 +164,39 @@ function renderNotebook(){$('noteBody').innerHTML=state.envelopeRead?'<h2>Jegyze
 
 /* Enciklopédia a hologram táblán, kereshető — 1,5 millió fajt nem lapozunk végig */
 const ANIMALS=[
-{name:'Óriáspanda',latin:'Ailuropoda melanoleuca',img:'assets/allat/panda.jpg',country:'Kína',habitat:'Bambuszerdő, hegyvidéki erdők',food:'99%-ban bambusz, néha tojás, kisebb állatok',active:'Hajnalban és alkonyatkor',size:'120–190 cm',weight:'70–160 kg',lifespan:'Vadon 14–20 év',status:'Sebezhető (Vulnerable)',facts:'A hüvelykujja valójában megnagyobbodott csuklócsont, ezzel fogja a bambuszt. Naponta akár 14 órát eszik, és a bundája mintája a hóban és árnyékban is álcázza.'},
-{name:'Vörös róka',latin:'Vulpes vulpes',country:'Európa',habitat:'Erdőszél, mező',food:'Egér, nyúl, madár',active:'Alkonyatkor és éjjel',size:'62–112 cm',weight:'4–14 kg',lifespan:'2–5 év',status:'Nem veszélyeztetett',facts:'Kiváló hallásával a hó alatt is meghallja az egeret.'},
-{name:'Afrikai elefánt',latin:'Loxodonta africana',country:'Afrika',habitat:'Szavanna, erdő',food:'Fű, levél, gyümölcs',active:'Nappal',size:'500–750 cm',weight:'3000–6000 kg',lifespan:'60–70 év',status:'Veszélyeztetett',facts:'Az ormánya több tízezer izomból áll.'},
-{name:'Zöld anakonda',latin:'Eunectes murinus',country:'Dél-Amerika',habitat:'Esőerdei folyók, mocsarak',food:'Hal, madár, emlős',active:'Főleg éjjel',size:'300–500 cm',weight:'30–70 kg',lifespan:'10–30 év',status:'Nem veszélyeztetett',facts:'A világ egyik legnehezebb kígyója, szinte némán mozog.'},
-{name:'Vörös kenguru',latin:'Osphranter rufus',country:'Ausztrália',habitat:'Nyílt füves puszták',food:'Fű, levél',active:'Hajnalban és alkonyatkor',size:'130–160 cm',weight:'18–90 kg',lifespan:'12–23 év',status:'Nem veszélyeztetett',facts:'Egy ugrása akár 9 méter is lehet.'},
-{name:'Amerikai bölény',latin:'Bison bison',country:'Észak-Amerika',habitat:'Préri',food:'Fű',active:'Nappal',size:'210–380 cm',weight:'360–1000 kg',lifespan:'15–20 év',status:'Majdnem veszélyeztetett',facts:'Észak-Amerika legnagyobb szárazföldi állata.'}];
+{name:'Óriáspanda',latin:'Ailuropoda melanoleuca',img:'assets/allat/panda.jpg',holo:'assets/holo/panda.jpg',body:'Erős állkapcsa és lapos őrlőfogai a bambusz szétzúzására valók. A „hüvelykujja” megnagyobbodott csuklócsont, ezzel fogja meg a bambuszszárat. Fekete-fehér bundája a hóban és az árnyékos erdőben is álcázza.',repro:'A nőstény 4–8 évente egyszer, általában egyetlen, vak és csupasz kölyköt hoz világra, amely mindössze kb. 100 gramm. A kölyök 1,5–2 évig marad az anyjával.',country:'Kína',habitat:'Bambuszerdő, hegyvidéki erdők',food:'99%-ban bambusz, néha tojás, kisebb állatok',active:'Hajnalban és alkonyatkor',size:'120–190 cm',weight:'70–160 kg',lifespan:'Vadon 14–20 év',status:'Sebezhető (Vulnerable)',facts:'A hüvelykujja valójában megnagyobbodott csuklócsont, ezzel fogja a bambuszt. Naponta akár 14 órát eszik, és a bundája mintája a hóban és árnyékban is álcázza.'},
+{name:'Vörös róka',latin:'Vulpes vulpes',holo:'assets/holo/roka.jpg',body:'Karcsú teste, hosszú lábai és bozontos farka van; a farka télen takaróként is szolgál. Kiváló hallásával a hó alatt mozgó egeret is meghallja, szaglása is remek.',repro:'Télen párosodik, tavasszal 4–6 kölyök születik a kotorékban. Mindkét szülő eteti a kölyköket, őszre önállóak lesznek.',country:'Európa',habitat:'Erdőszél, mező',food:'Egér, nyúl, madár',active:'Alkonyatkor és éjjel',size:'62–112 cm',weight:'4–14 kg',lifespan:'2–5 év',status:'Nem veszélyeztetett',facts:'Kiváló hallásával a hó alatt is meghallja az egeret.'},
+{name:'Afrikai elefánt',latin:'Loxodonta africana',holo:'assets/holo/elefant.jpg',body:'A szárazföld legnagyobb állata. Ormánya több tízezer izomból áll: szagol, fog, iszik és trombitál vele. Nagy füleivel hűti a testét, agyarai megnőtt metszőfogak.',repro:'A vemhesség kb. 22 hónap, a leghosszabb a szárazföldi állatok között. Egyetlen borjú születik, a csorda nőstényei közösen vigyáznak rá.',country:'Afrika',habitat:'Szavanna, erdő',food:'Fű, levél, gyümölcs',active:'Nappal',size:'500–750 cm',weight:'3000–6000 kg',lifespan:'60–70 év',status:'Veszélyeztetett',facts:'Az ormánya több tízezer izomból áll.'},
+{name:'Zöld anakonda',latin:'Eunectes murinus',holo:'assets/holo/anakonda.jpg',body:'Izmos, nehéz testű óriáskígyó, szeme és orrnyílása a feje tetején van, így szinte teljesen víz alatt maradva is lát és lélegzik. Nem mérgező: szorítással ejti el a zsákmányt.',repro:'Elevenszülő: a nőstény 20–40 élő kis kígyót hoz világra a vízben. A kicsik azonnal önállóak.',country:'Dél-Amerika',habitat:'Esőerdei folyók, mocsarak',food:'Hal, madár, emlős',active:'Főleg éjjel',size:'300–500 cm',weight:'30–70 kg',lifespan:'10–30 év',status:'Nem veszélyeztetett',facts:'A világ egyik legnehezebb kígyója, szinte némán mozog.'},
+{name:'Vörös kenguru',latin:'Osphranter rufus',holo:'assets/holo/kenguru.jpg',body:'Erős hátsó lábain ugrál, hosszú farka egyensúlyoz és támaszkodik. A nőstény erszényében neveli a kölykét, mellső lábai kicsik és ügyesek.',repro:'A kölyök bab nagyságúan születik, és az erszénybe mászik, ahol kb. 8 hónapig fejlődik. Utána is visszabújik veszély esetén.',country:'Ausztrália',habitat:'Nyílt füves puszták',food:'Fű, levél',active:'Hajnalban és alkonyatkor',size:'130–160 cm',weight:'18–90 kg',lifespan:'12–23 év',status:'Nem veszélyeztetett',facts:'Egy ugrása akár 9 méter is lehet.'},
+{name:'Amerikai bölény',latin:'Bison bison',holo:'assets/holo/boleny.jpg',body:'Hatalmas feje, púpja és vastag, bozontos bundája van, amely a préri hideg telét is kibírja. A púp izmai segítik a fej mozgatását hóban való legeléskor.',repro:'Tavasszal egy borjú születik, amely órákon belül lábra áll és követi a csordát. A borjak bundája világosabb, vöröses.',country:'Észak-Amerika',habitat:'Préri',food:'Fű',active:'Nappal',size:'210–380 cm',weight:'360–1000 kg',lifespan:'15–20 év',status:'Majdnem veszélyeztetett',facts:'Észak-Amerika legnagyobb szárazföldi állata.'}];
+let holoAnimal=ANIMALS[0],holoTab='habitat',rotY=0,rotX=0,zoom=1,dragH=null,pinchD=0,swayT=0;
+const TABS=[['habitat','Élőhely'],['food','Táplálkozás'],['body','Testfelépítés'],['repro','Szaporodás']];
+function tabText(a,k){return k==='habitat'?(a.country+' — '+a.habitat+'. Aktív: '+a.active.toLowerCase()+'. Méret: '+a.size+', élettartam: '+a.lifespan+'. '+a.facts):k==='food'?a.food+'.':a[k]}
 function renderEnc(q){q=(q||'').toLowerCase();const list=ANIMALS.filter(a=>!q||a.name.toLowerCase().includes(q)||a.latin.toLowerCase().includes(q)||a.country.toLowerCase().includes(q));
- $('encList').innerHTML=list.length?list.map(a=>'<button class="encRow" data-enc="'+a.name+'">'+a.name+' <span class="small">('+a.latin+') — '+a.country+'</span></button>').join(''):'<p>Nincs ilyen állat a keresésben. Próbáld másképp!</p>';
+ $('encList').innerHTML=list.length?list.map(a=>'<button class="encChip'+(a===holoAnimal?' sel':'')+'" data-enc="'+a.name+'">'+a.name+'</button>').join(''):'<span style="color:#bfeaff">Nincs ilyen állat. Próbáld másképp!</span>';
  document.querySelectorAll('[data-enc]').forEach(b=>b.onclick=()=>showAnimal(ANIMALS.find(a=>a.name===b.dataset.enc)))}
-function showAnimal(a){$('encDetail').innerHTML=(a.img?'<img src="'+a.img+'" alt="'+a.name+'">':'')+'<p><b>'+a.name+'</b> <i>'+a.latin+'</i></p><p><b>Ország:</b> '+a.country+'<br><b>Élőhely:</b> '+a.habitat+'<br><b>Tápláléka:</b> '+a.food+'<br><b>Aktív:</b> '+a.active+'<br><b>Méret:</b> '+a.size+'<br><b>Súly:</b> '+a.weight+'<br><b>Élettartam:</b> '+a.lifespan+'<br><b>Veszélyeztetettség:</b> '+a.status+'</p><p><b>Érdekesség:</b> '+a.facts+'</p>'}
+function showAnimal(a){holoAnimal=a;rotY=0;rotX=0;zoom=1;
+ $('holoName').textContent=a.name;$('holoLatin').textContent=a.latin;
+ const rescued=(a.name==='Óriáspanda'&&(state.photo||state.rescued.includes('Óriáspanda')));
+ $('rescuedBadge').style.display=rescued?'block':'none';
+ const img=$('holoImg');img.src=a.holo;img.alt=a.name+' hologramja';img.classList.toggle('gold',rescued);
+ $('holoPanels').innerHTML=[['ÉLŐHELY',a.country+'<br>'+a.habitat],['TESTTÖMEG',a.weight],['VÉDETTSÉG',a.status]].map(p=>'<div class="holoPanel"><div class="lab">'+p[0]+'</div><div class="val">'+p[1]+'</div></div>').join('');
+ $('tabBtns').innerHTML=TABS.map(t=>'<button class="tabBtn'+(t[0]===holoTab?' sel':'')+'" data-tab="'+t[0]+'">'+t[1]+'</button>').join('');
+ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{holoTab=b.dataset.tab;showAnimal(holoAnimal)});
+ $('tabBody').textContent=tabText(a,holoTab);renderEnc($('encSearch').value);applyHolo()}
+function applyHolo(){$('holoImg').style.transform='rotateY('+rotY+'deg) rotateX('+rotX+'deg) scale('+zoom+')'}
+setInterval(()=>{if(!$('enc').classList.contains('on')||dragH)return;swayT+=.05;rotY=Math.sin(swayT)*16;applyHolo()},50);
+const stage=$('holoStage');const pointers=new Map();
+stage.addEventListener('pointerdown',e=>{pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});stage.setPointerCapture(e.pointerId);dragH={x:e.clientX,y:e.clientY,ry:rotY,rx:rotX};if(pointers.size===2){const p=[...pointers.values()];pinchD=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)}});
+stage.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(pointers.size===2){const p=[...pointers.values()];const d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);if(pinchD)zoom=Math.max(.7,Math.min(1.9,zoom*d/pinchD));pinchD=d;applyHolo();return}
+ if(dragH){rotY=Math.max(-42,Math.min(42,dragH.ry+(e.clientX-dragH.x)*.35));rotX=Math.max(-18,Math.min(18,dragH.rx-(e.clientY-dragH.y)*.2));applyHolo()}});
+const endP=e=>{pointers.delete(e.pointerId);if(pointers.size<2)pinchD=0;if(!pointers.size)dragH=null};
+stage.addEventListener('pointerup',endP);stage.addEventListener('pointercancel',endP);
+stage.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.7,Math.min(1.9,zoom*(e.deltaY<0?1.08:.93)));applyHolo()},{passive:false});
 $('encSearch').addEventListener('input',e=>renderEnc(e.target.value));
+showAnimal(ANIMALS[0]);
 
 /* Térkép: nagyobb, húzható, ceruza-X */
 let mapX=-70,mapY=-35,drag=null,moved=0;
