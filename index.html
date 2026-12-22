@@ -158,17 +158,35 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;backgrou
 
 <section class="screen" id="habitat"><img class="bg" src="assets/rezervatum-panda.jpg" alt=""><div class="panel" style="top:6%"><h2>A panda élőhelye</h2><p id="habText">A panda biztonságban megérkezett. Most alakítsd ki az élőhelyét.</p><div id="habChoices"></div></div><button class="btn back" data-back>← Szoba</button></section>
 
+<section class="screen" id="profile"><img class="bg" src="assets/uj-szoba-boritek-nelkul.jpg" alt=""><div class="panel"><h2>Mentőprofil</h2><div id="profileBody"></div><button class="choice" id="resetSave">Mentés törlése, új játék</button></div><button class="btn back" data-back>← Szoba</button></section>
+
 <section class="screen" id="reserve"><div id="reserveWorld"><img class="taj" src="assets/rezervatum-taj.jpg" alt=""></div><div class="caption" style="bottom:12%">A rezervátum — a megmentett állatok a saját élőhelyükön.</div><button class="btn back" id="recallBtn">Drón visszahívása</button></section>
 
 <div id="fadeBlack"></div><div id="toast"></div>
 </div>
 <script>
 const $=id=>document.getElementById(id);
-const state=JSON.parse(localStorage.getItem('vadleso-uj')||'{}');
-Object.assign(state,{envelopeRead:false,china:false,packed:[],photo:false,returned:false,habitat:0,rescued:[]},state);
-function save(){localStorage.setItem('vadleso-uj',JSON.stringify(state))}
+/* Mentés: verziózott, régi mentést is átvesz, hibás adatnál alapállapot */
+const SAVE_KEY='vadleso-uj';
+const DEFAULT_STATE={version:2,stage:'intro',envelopeRead:false,china:false,packed:[],photo:false,returned:false,habitat:0,rescued:[],unlocked:[],xp:0,level:1,muted:false,xpFlags:{},updatedAt:0};
+function loadState(){let raw={};try{raw=JSON.parse(localStorage.getItem(SAVE_KEY)||'{}')||{}}catch(e){raw={}}
+ const st=Object.assign({},DEFAULT_STATE,raw);
+ st.packed=Array.isArray(st.packed)?st.packed.filter(x=>typeof x==='string'):[];
+ const nameToId={'Óriáspanda':'panda','Vörös róka':'roka','Afrikai elefánt':'elefant','Zöld anakonda':'anakonda','Vörös kenguru':'kenguru','Amerikai bölény':'boleny'};
+ st.rescued=[...new Set((Array.isArray(st.rescued)?st.rescued:[]).map(x=>nameToId[x]||x).filter(x=>typeof x==='string'))];
+ st.unlocked=[...new Set([...(Array.isArray(st.unlocked)?st.unlocked:[]).map(x=>nameToId[x]||x),...st.rescued])];
+ if(st.photo&&!st.rescued.includes('panda'))st.rescued.push('panda');
+ if(st.envelopeRead&&!st.unlocked.includes('panda'))st.unlocked.push('panda');
+ st.habitat=Math.max(0,Math.min(4,+st.habitat||0));st.xp=Math.max(0,+st.xp||0);
+ st.level=1+Math.floor(st.xp/100);st.xpFlags=(st.xpFlags&&typeof st.xpFlags==='object')?st.xpFlags:{};
+ if(st.envelopeRead&&st.stage==='intro')st.stage='desk';
+ return st}
+const state=loadState();
+function save(){state.version=2;state.level=1+Math.floor(state.xp/100);state.updatedAt=Date.now();
+ try{localStorage.setItem(SAVE_KEY,JSON.stringify(state));localStorage.setItem('vadleso-stage',state.stage)}catch(e){}}
+function awardXp(flag,amount){if(state.xpFlags[flag])return;state.xpFlags[flag]=true;state.xp+=amount;save()}
 let toastTimer;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.classList.remove('on'),3400)}
-function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));$('skip').style.display=(id==='intro'&&state.envelopeRead)?'block':'none';if(id==='room')refreshRoom()}
+function show(id){if(id==='room'&&state.stage!=='desk'){state.stage='desk';save()}document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));$('skip').style.display=(id==='intro'&&state.envelopeRead)?'block':'none';if(id==='room')refreshRoom()}
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>show('room'));
 $('skip').onclick=()=>show('room');
 
@@ -184,12 +202,13 @@ $('handle').onclick=()=>{show('doorVideo');playVideo($('doorVid'),()=>{show('roo
 function refreshRoom(){const bg=state.envelopeRead?'assets/uj-szoba-boritek-nelkul.jpg':'assets/uj-szoba-feliratnelkul.png';$('roomBg').src=bg;$('noteBg').src='assets/uj-szoba-boritek-nelkul.jpg';$('letterBg').src=bg;$('envelopeHot').style.display=state.envelopeRead?'none':'block'}
 document.querySelectorAll('#room .hot').forEach(b=>b.onclick=()=>{
  const a=b.dataset.act;
- if(a==='envelope'){$('letter').classList.add('on');show('letter');state.envelopeRead=true;save()}
+ if(a==='envelope'){$('letter').classList.add('on');show('letter');state.envelopeRead=true;state.stage='desk';if(!state.unlocked.includes('panda'))state.unlocked.push('panda');save()}
  else if(a==='notebook'){renderNotebook();show('notebook')}
  else if(a==='enc'){$('encSearch').value='';showAnimal(holoAnimal);show('enc')}
  else if(a==='map'){if(!state.envelopeRead)toast('Előbb olvasd el az asztalon lévő borítékot!');else show('map')}
  else if(a==='backpack'){if(!state.china)toast('Előbb keresd meg Kínát a térképen!');else{show('pack');loadWeather()}}
- else if(a==='window'||a==='holo')startReserve();
+ else if(a==='window')startReserve();
+ else if(a==='holo'){renderProfile();show('profile')}
  else if(a==='binoculars')toast(state.rescued.length?('Megmentett állatok: '+state.rescued.length+'. A támogatók 15 állat után érkeznek.'):'A támogatók 15 megmentett állat után érkeznek.');
 });
 function renderNotebook(){$('noteBody').innerHTML=state.envelopeRead?'<h2>Jegyzettömb</h2><img src="assets/allat/panda.jpg" alt="Óriáspanda"><p><b>Küldetés:</b> óriáspanda</p><p>Ország: Kína<br>Élőhely: bambuszerdő</p><p>'+(state.photo?'A fénykép elkészült, a panda megmentve.':'Keresd meg Kínát a térképen, pakolj, majd fényképezd le a pandát.')+'</p>':'<h2>Jegyzettömb</h2><p>Még nincs küldetés. Nézz körül az asztalon!</p>'}
@@ -211,7 +230,7 @@ function renderEnc(q){q=(q||'').toLowerCase();const list=ANIMALS.filter(a=>!q||a
  document.querySelectorAll('[data-enc]').forEach(b=>b.onclick=()=>showAnimal(ANIMALS.find(a=>a.name===b.dataset.enc)))}
 function showAnimal(a){holoAnimal=a;rotY=0;rotX=0;zoom=1;
  $('holoName').textContent=a.name;$('holoLatin').textContent=a.latin;
- const rescued=(a.name==='Óriáspanda'&&(state.photo||state.rescued.includes('Óriáspanda')));
+ const rescued=(a.name==='Óriáspanda'&&(state.photo||state.rescued.includes('panda')));
  $('rescuedBadge').style.display=rescued?'block':'none';
  const img=$('holoImg');img.src=a.holo;img.alt=a.name+' hologramja';img.classList.toggle('gold',rescued);
  $('holoPanels').innerHTML=[['ÉLŐHELY',a.country+'<br>'+a.habitat],['TESTTÖMEG',a.weight],['VÉDETTSÉG',a.status]].map(p=>'<div class="holoPanel"><div class="lab">'+p[0]+'</div><div class="val">'+p[1]+'</div></div>').join('');
@@ -313,7 +332,7 @@ function startPhoto(){show('photo');const sc=$('photoScene2');sc.innerHTML='';fo
  cancelAnimationFrame(photoAnim);startT=performance.now();
  function step(now){const p=((now-startT)%speed)/speed;const x=-45+p*150;$('pandaMove').style.left=x+'%';photoAnim=requestAnimationFrame(step)}photoAnim=requestAnimationFrame(step);
  $('shootBtn').onclick=()=>{const p=((performance.now()-startT)%speed)/speed;const center=-45+p*150+29;
-  if(Math.abs(center-50)<=(good*100)){cancelAnimationFrame(photoAnim);state.photo=true;if(!state.rescued.includes('panda'))state.rescued.push('panda');save();
+  if(Math.abs(center-50)<=(good*100)){cancelAnimationFrame(photoAnim);state.photo=true;if(!state.rescued.includes('panda'))state.rescued.push('panda');if(!state.unlocked.includes('panda'))state.unlocked.push('panda');awardXp('photo-panda',100);save();
    $('photoText').textContent='Sikerült! Egyetlen jó fénykép — a panda megmenthető.';
    setTimeout(()=>{show('return');$('returnText').textContent='A panda biztonságban visszakerült a rezervátumba.';state.returned=true;save();$('habitatBtn').style.display='block'},1600)}
   else{$('photoText').textContent=center<50?'Túl korai — homályos lett. Várj, amíg a keretbe ér!':'Túl késő — már kiment a keretből. Próbáld újra!'}}}
@@ -324,7 +343,7 @@ $('habitatBtn').onclick=()=>{show('habitat');renderHab()};
 function renderHab(){const box=$('habChoices');if(state.habitat>=habSteps.length){$('habText').textContent='Kész az élőhely! A panda otthonra talált a rezervátumban.';box.innerHTML='<button class="choice" id="habDone">Nézzünk körbe a rezervátumban</button>';$('habDone').onclick=startReserve;return}
  const s=habSteps[state.habitat];$('habText').textContent=s[0]+': mi illik a pandához?';
  box.innerHTML=s[1].map((c,i)=>'<button class="choice" data-h="'+i+'">'+c+'</button>').join('');
- box.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{if(+b.dataset.h===s[2]){state.habitat++;save();renderHab()}else toast('Úgy gondolod, ez jó lesz neki?? Próbáld újra!')})}
+ box.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{if(+b.dataset.h===s[2]){state.habitat++;awardXp('habitat-'+state.habitat,25);save();renderHab()}else toast('Úgy gondolod, ez jó lesz neki?? Próbáld újra!')})}
 
 /* Rezervátum kör: bővíthető élőhely-jelenetek, állatok a saját élőhelyükön, drón és kivágott kép nélkül. Új állat = új jelenetbejegyzés. */
 const reserveScenes={panda:'assets/rezervatum-panda.jpg'};
@@ -337,5 +356,10 @@ function startReserve(){show('reserve');const w=$('reserveWorld');w.innerHTML=''
  const shift=list.length>1?-(100-100/list.length):-50;
  w.style.transition='none';w.style.transform='translateX(0)';requestAnimationFrame(()=>{w.style.transition='transform 18s linear';w.style.transform='translateX('+shift+'%)'})}
 $('recallBtn').onclick=()=>show('room');
+function renderProfile(){const names={panda:'Óriáspanda',roka:'Vörös róka',elefant:'Afrikai elefánt',anakonda:'Zöld anakonda',kenguru:'Vörös kenguru',boleny:'Amerikai bölény'};
+ $('profileBody').innerHTML='<p><b>Szint:</b> '+state.level+'<br><b>Tapasztalat:</b> '+state.xp+' XP</p><p><b>Megmentett állatok:</b> '+(state.rescued.length?state.rescued.map(id=>names[id]||id).join(', '):'még egy sem')+'</p><p><b>Küldetés:</b> '+(state.photo?'a panda fényképe elkészült':state.envelopeRead?'óriáspanda, Kína':'még nincs boríték olvasva')+'</p><p class="small">A játék automatikusan ment ezen a telefonon/böngészőben.</p>'}
+$('resetSave').onclick=()=>{if(confirm('Biztosan törlöd a mentést és új játékot kezdesz? A megmentett állatok és a szint is elvesznek.')){try{localStorage.removeItem(SAVE_KEY);localStorage.removeItem('vadleso-stage')}catch(e){}location.reload()}};
+/* Folytatás: ha már eljutott az asztalhoz, oda tér vissza */
 refreshRoom();
+if(state.stage==='desk')show('room');else save();
 </script></body></html>
