@@ -8,6 +8,9 @@
 .hot{position:absolute;z-index:5;background:transparent;border:0;padding:0;cursor:pointer}
 .btn{position:absolute;z-index:20;background:rgba(62,42,20,.92);color:#f4ecd6;border:2px solid #d5aa59;border-radius:999px;padding:10px 18px;font:inherit;font-size:17px;cursor:pointer}
 .back{left:4%;bottom:calc(3% + env(safe-area-inset-bottom))}.next{right:4%;bottom:calc(3% + env(safe-area-inset-bottom))}
+#muteBtn{left:3%;top:calc(2% + env(safe-area-inset-top));padding:6px 12px;z-index:60;display:none}
+#introImg{transition:opacity .65s ease}
+#introText{transition:opacity .45s ease}
 #skip{right:3%;top:calc(2% + env(safe-area-inset-top));padding:6px 12px;z-index:60}
 #toast{position:absolute;z-index:70;left:8%;right:8%;bottom:13%;display:none;background:rgba(35,25,12,.94);border:2px solid #d5aa59;border-radius:16px;padding:14px;text-align:center;font-size:18px;line-height:1.4}
 #toast.on{display:block}
@@ -135,7 +138,7 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;backgrou
 </style></head><body><div id="wrap">
 <button class="btn" id="skip" style="display:none">⏩</button>
 
-<section class="screen on" id="intro"><img class="bg" id="introImg" src="assets/kep1.jpg" alt=""><div class="shade"></div><div class="caption" id="introText"></div><button class="hot" id="introTap" style="inset:0" aria-label="Tovább"></button><button class="btn next" id="playBtn" style="display:none;right:50%;transform:translateX(50%);bottom:7%">▶ Indulás</button></section>
+<section class="screen on" id="intro"><img class="bg" id="introImg" src="assets/kep1.jpg" alt=""><div class="shade"></div><div class="caption" id="introText"></div><button class="hot" id="introTap" style="inset:0" aria-label="Tovább"></button><audio id="narrator" src="assets/narrator.mp3" preload="auto"></audio><button class="btn" id="muteBtn" aria-label="Hang ki/be">🔊</button><button class="btn next" id="playBtn" style="display:none;right:50%;transform:translateX(50%);bottom:7%">▶ Indulás</button></section>
 
 <section class="screen" id="gateVideo"><video id="gateVid" src="assets/dron.mp4" playsinline preload="auto"></video><div class="caption" id="gateMsg"></div></section>
 <section class="screen" id="door"><img class="bg" src="assets/ajto-csukott.jpg" alt=""><button class="hot" id="handle" style="left:0;top:42%;width:62%;height:22%" aria-label="Kilincs"></button></section>
@@ -224,7 +227,7 @@ function awardXp(flag,amount){if(state.xpFlags[flag])return;state.xpFlags[flag]=
 let toastTimer;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.classList.remove('on'),3400)}
 function show(id){if(id==='room'&&state.stage!=='desk'){state.stage='desk';save()}document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));$('skip').style.display=(id==='intro'&&state.envelopeRead)?'block':'none';if(id==='room')refreshRoom()}
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>show('room'));
-$('skip').onclick=()=>show('room');
+$('skip').onclick=()=>{if(window.stopNarrator)stopNarrator();show('room')};
 
 /* Bevezető */
 function healingBg(){const xp=state.xp||0;return xp>=300?'assets/fokep-4.jpg':xp>=200?'assets/fokep-3.jpg':xp>=100?'assets/fokep-2.jpg':'assets/kep1.jpg'}
@@ -238,15 +241,38 @@ const scenes=[
 ['assets/kep7.jpg','Most rajtad a sor! Fel kell kutatnod, meg kell ismerned és meg kell mentened a Föld állatvilágát.'],
 ['assets/kep7.jpg','Te vagy az utolsó reménysugár.'],
 ['assets/kep7.jpg','TE VAGY A VADLESŐ!']];
-let scene=0,sceneLock=false,returnMode=false;
-function showHealingReturn(next){returnMode=next||'room';scene=0;$('introImg').src=healingBg();$('introText').textContent='';$('playBtn').textContent='▶ Folytatás';$('playBtn').style.display='block';show('intro')}
-$('introTap').onclick=()=>{if(returnMode||sceneLock||scene>=scenes.length-1)return;sceneLock=true;scene++;$('introImg').src=scenes[scene][0];const t=$('introText');t.innerHTML=scenes[scene][1];
- t.style.top=scene>=6?'7%':'auto';t.style.bottom=scene>=6?'auto':(scene===5?'6%':'9%');
- t.style.fontSize=scene===8?'clamp(34px,9vw,52px)':scene===7?'clamp(27px,7.2vw,40px)':scene===5?'clamp(17px,4.6vw,24px)':'clamp(19px,5.2vw,28px)';
- t.style.lineHeight=scene===5?'1.32':'1.35';t.style.letterSpacing=scene===8?'.02em':'';
- if(scene===scenes.length-1)setTimeout(()=>{$('playBtn').style.display='block'},2000);
+let scene=0,sceneLock=false,returnMode=false,narrStarted=false,narrTimer=null;
+/* Narráció bekezdés-kezdések mp-ben, ffmpeg silencedetect alapján (77,7 mp):
+   dátum 0, pusztítás 2.8, felismerés 18.6, nemzetek 28.7, Éden 42.0,
+   most rajtad 63.0, reménysugár 72.6, Vadleső 75.9 */
+const sceneTimes=[0,0,2.8,18.6,28.7,42.0,63.0,72.6,75.9];
+function renderScene(i){scene=i;const img=$('introImg'),t=$('introText');
+ img.style.opacity=0;t.style.opacity=0;
+ setTimeout(()=>{img.src=scenes[scene][0];t.innerHTML=scenes[scene][1];
+  t.style.top=scene>=6?'7%':'auto';t.style.bottom=scene>=6?'auto':(scene===5?'6%':'9%');
+  t.style.fontSize=scene===8?'clamp(34px,9vw,52px)':scene===7?'clamp(27px,7.2vw,40px)':scene===5?'clamp(17px,4.6vw,24px)':'clamp(19px,5.2vw,28px)';
+  t.style.lineHeight=scene===5?'1.32':'1.35';t.style.letterSpacing=scene===8?'.02em':'';
+  img.style.opacity=1;t.style.opacity=1},scene<=1?0:320)}
+function stopNarrator(){const a=$('narrator');if(a){a.pause()}clearInterval(narrTimer);narrTimer=null;$('muteBtn').style.display='none'}
+function syncScene(){const a=$('narrator');if(!a||returnMode)return;const ct=a.currentTime;let target=scene;
+ for(let i=1;i<scenes.length;i++){if(ct>=sceneTimes[i])target=i}
+ if(target>scene)renderScene(target)}
+function startNarrator(){const a=$('narrator');narrStarted=true;$('muteBtn').style.display='block';
+ a.muted=!!state.muted;$('muteBtn').textContent=state.muted?'🔇':'🔊';
+ renderScene(1);
+ const pr=a.play();if(pr)pr.catch(()=>{/* hang nélkül is megy: koppintással léphető */});
+ clearInterval(narrTimer);narrTimer=setInterval(syncScene,200);
+ a.onended=()=>{clearInterval(narrTimer);if(scene<scenes.length-1)renderScene(scenes.length-1);
+  setTimeout(()=>{if(!returnMode)$('playBtn').style.display='block'},900)}}
+function showHealingReturn(next){stopNarrator();narrStarted=false;returnMode=next||'room';scene=0;$('introImg').src=healingBg();$('introImg').style.opacity=1;$('introText').textContent='';$('introText').style.opacity=1;$('playBtn').textContent='▶ Folytatás';$('playBtn').style.display='block';show('intro')}
+$('muteBtn').onclick=e=>{e.stopPropagation();state.muted=!state.muted;save();$('narrator').muted=state.muted;$('muteBtn').textContent=state.muted?'🔇':'🔊'};
+$('introTap').onclick=()=>{if(returnMode||sceneLock)return;
+ if(!narrStarted){startNarrator();return}
+ if(scene>=scenes.length-1){stopNarrator();$('playBtn').style.display='block';return}
+ sceneLock=true;const next=scene+1;renderScene(next);
+ const a=$('narrator');try{a.currentTime=sceneTimes[next]+0.05;if(a.paused&&!a.ended)a.play().catch(()=>{})}catch(e){}
  setTimeout(()=>sceneLock=false,650)};
-$('playBtn').onclick=()=>{if(returnMode){const next=returnMode;returnMode=false;$('playBtn').style.display='none';if(next==='newDay')newMissionEnvelope();else if(next==='sealed')continueAfterSeal();else enterRoom();return}show('gateVideo');playVideo($('gateVid'),()=>show('door'))};
+$('playBtn').onclick=()=>{stopNarrator();if(returnMode){const next=returnMode;returnMode=false;$('playBtn').style.display='none';if(next==='newDay')newMissionEnvelope();else if(next==='sealed')continueAfterSeal();else enterRoom();return}show('gateVideo');playVideo($('gateVid'),()=>show('door'))};
 function playVideo(v,done){let finished=false;const finish=()=>{if(finished)return;finished=true;clearTimeout(v._fb);if(done)done()};v._finish=finish;try{v.currentTime=0}catch(e){}const p=v.play();if(p)p.catch(()=>{toast('A videó nem indult el. Koppints a ⏩ gombra!')});v.onended=finish;v.onerror=()=>setTimeout(finish,600);clearTimeout(v._fb);v._fb=setTimeout(finish,22000);v.onclick=()=>{if(v.paused)v.play()}} 
 $('handle').onclick=()=>{show('doorVideo');playVideo($('doorVid'),()=>enterRoom())};
 function owlClip(src,msg,done){show('owlVideo');$('owlSkip').onclick=()=>{const v=$('owlVid');v.pause();if(v._finish)v._finish()};$('owlMsg').textContent=msg||'';const v=$('owlVid');v.poster=src.includes('bagoly-be')?'assets/uj-szoba-boritek-nelkul.jpg':'assets/szoba-bagoly-boritek.jpg';v.src=src;playVideo(v,()=>{state.owlInRoom=src.includes('bagoly-be');save();refreshRoom();if(done)done()})}
@@ -484,6 +510,6 @@ function renderProfile(){const names={};LEVEL1.forEach(a=>names[a.id]=a.name);co
 $('resetSave').onclick=()=>{if(confirm('Biztosan törlöd a mentést és új játékot kezdesz? A megmentett állatok és a szint is elvesznek.')){try{localStorage.removeItem(SAVE_KEY);localStorage.removeItem('vadleso-stage')}catch(e){}location.reload()}};
 /* Folytatás: ha már eljutott az asztalhoz, oda tér vissza */
 refreshRoom();
-$('introImg').src=scenes[0][0];['assets/fokep-2.jpg','assets/fokep-3.jpg','assets/fokep-4.jpg'].forEach(src=>{const im=new Image();im.src=src});
+$('introImg').src=scenes[0][0];['assets/fokep-2.jpg','assets/fokep-3.jpg','assets/fokep-4.jpg','assets/kep2.jpg','assets/kep3.jpg','assets/kep4.jpg','assets/kep5.jpg','assets/kep6.jpg','assets/kep7.jpg'].forEach(src=>{const im=new Image();im.src=src});
 if(state.stage==='desk'&&state.contractSigned)showHealingReturn(state.missionStage==='sealed'?'sealed':'room');else if(state.stage==='desk')enterRoom();else save();
 </script></body></html>
