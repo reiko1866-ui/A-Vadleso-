@@ -30,8 +30,9 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;backgrou
 #reserveWorld img.taj{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .small{font-size:15px!important}
 #mapView{position:absolute;inset:0;overflow:hidden;touch-action:none;background:#d9c493}
-#mapWorld{position:absolute;width:240%;height:170%;left:-70%;top:-35%;cursor:grab}
-#mapWorld img{width:100%;height:100%;object-fit:cover;pointer-events:none}
+#mapWorld{position:absolute;inset:0;transform-origin:0 0;cursor:grab;will-change:transform}
+#mapWorld img{width:100%;height:100%;object-fit:cover;pointer-events:none;-webkit-user-drag:none}
+#mapText{pointer-events:none}
 #pencilX{position:absolute;z-index:6;font-size:54px;font-weight:bold;color:#8a1f1f;text-shadow:0 0 3px #fff;transform:translate(-50%,-50%) rotate(-6deg);display:none;pointer-events:none;font-family:Georgia,serif}
 .holo{background:linear-gradient(rgba(4,26,40,.78),rgba(4,20,34,.84));color:#e6f8ff;border:2px solid rgba(110,220,245,.85);border-radius:18px;box-shadow:0 0 34px rgba(80,200,225,.55),inset 0 0 40px rgba(80,200,225,.18);backdrop-filter:blur(2px);text-shadow:0 1px 6px #001018}
 .holo h2{color:#aeeaff}.holo img{border-color:#57c8dd}
@@ -164,7 +165,7 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;backgrou
 <div id="holoTabs"><div id="tabBtns"></div><div id="tabBody"></div></div>
 <button class="btn back" data-back>← Szoba</button></section>
 
-<section class="screen" id="map"><div id="mapView"><div id="mapWorld"><img src="assets/kep10.jpg" alt=""><div id="pencilX">✕</div></div></div><div class="caption" id="mapText" style="bottom:13%">Húzd a térképet, keresd meg Kínát, majd koppints rá: ceruzával X-et teszünk oda — ide megyek!</div><button class="btn back" data-back>← Szoba</button></section>
+<section class="screen" id="map"><div id="mapView"><div id="mapWorld"><img src="assets/kep10.jpg" alt=""><div id="pencilX">✕</div></div></div><div class="caption" id="mapText" style="bottom:13%">Csípd szét két ujjal a nagyításhoz, húzd a térképet, keresd meg Magyarországot, majd koppints rá!</div><button class="btn back" data-back>← Szoba</button></section>
 
 <section class="screen" id="pack"><img class="bg" src="assets/uj-szoba-feliratnelkul.png" alt=""><div class="panel"><h2>Felszerelés</h2><p id="weatherText">Időjárás ellenőrzése Magyarországon…</p><div id="packBar"><div id="packFill"></div></div><p id="packText"></p><div id="packGrid"></div></div><button class="btn back" data-back>← Szoba</button><button class="btn next" id="travelBtn">Mehetünk? Indulás →</button></section>
 
@@ -275,7 +276,7 @@ document.querySelectorAll('#room .hot').forEach(b=>b.onclick=()=>{
  if(a==='envelope'){const an=curAnimal();if(!an){toast('Még nincs küldetés.');return}$('letter').querySelector('.panel').innerHTML='<h2>O.R.T. küldetés — 1. szint: Otthon körül</h2><img src="'+an.image+'" alt="'+an.name+'"><p><b>Állat:</b> '+an.name+'<br><b>Ország:</b> Magyarország<br><b>Élőhely:</b> '+an.habitat+'</p><p>'+(an.catch==='fishing'?'Ezt az állatot horgászattal kell megtalálni. Ne felejts horgászbotot pakolni!':'Egyetlen jó fénykép elég a faj megmentéséhez.')+' A küldetést a jegyzettömbben is megtalálod.</p>';state.envelopeRead=true;state.missionStage='map';state.stage='desk';save();refreshRoom();show('letter')}
  else if(a==='notebook'){renderNotebook();show('notebook')}
  else if(a==='enc'){const all=ENC_ANIMALS();if(!all.length){toast('Az enciklopédia még üres. Ments meg egy állatot, és megjelenik itt!');return}$('encSearch').value='';showAnimal(all[0]);show('enc')}
- else if(a==='map'){if(!state.envelopeRead)toast('Előbb olvasd el az asztalon lévő borítékot!');else{$('mapText').textContent='Húzd a térképet, keresd meg Magyarországot, majd koppints rá: ceruzával X-et teszünk oda — ide megyek!';show('map')}}
+ else if(a==='map'){if(!state.envelopeRead)toast('Előbb olvasd el az asztalon lévő borítékot!');else{$('mapText').textContent='Csípd szét két ujjal a nagyításhoz, húzd a térképet, keresd meg Magyarországot, majd koppints rá!';show('map');requestAnimationFrame(applyMap)}}
  else if(a==='backpack'){if(!state.countryFound)toast('Előbb keresd meg Magyarországot a térképen!');else{show('pack');loadWeather();renderPack()}}
  else if(a==='window')startReserve();
  else if(a==='holo'){renderProfile();show('profile')}
@@ -315,18 +316,60 @@ stage.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.7,Math.min(
 $('encSearch').addEventListener('input',e=>renderEnc(e.target.value));
 /* enciklopédia csak megmentett állatokkal */
 
-/* Térkép: nagyobb, húzható, ceruza-X */
-let mapX=-70,mapY=-35,drag=null,moved=0;
-function applyMap(){mapX=Math.max(-140,Math.min(0,mapX));mapY=Math.max(-70,Math.min(0,mapY));$('mapWorld').style.left=mapX+'%';$('mapWorld').style.top=mapY+'%'}
-const mv=$('mapView');
-mv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,mx:mapX,my:mapY};moved=0;mv.setPointerCapture(e.pointerId)});
-mv.addEventListener('pointermove',e=>{if(!drag)return;const r=mv.getBoundingClientRect();const dx=(e.clientX-drag.x)/r.width*100,dy=(e.clientY-drag.y)/r.height*100;moved=Math.max(moved,Math.abs(e.clientX-drag.x)+Math.abs(e.clientY-drag.y));mapX=drag.mx+dx;mapY=drag.my+dy;applyMap()});
-mv.addEventListener('pointerup',e=>{if(!drag)return;const wasDrag=moved>14;drag=null;if(wasDrag)return;
- const wr=$('mapWorld').getBoundingClientRect();const px=(e.clientX-wr.left)/wr.width*100,py=(e.clientY-wr.top)/wr.height*100;
- /* Magyarország a festett térképen becsült helyen */
- if(px>43&&px<56&&py>22&&py<40){const x=$('pencilX');x.style.left=px+'%';x.style.top=py+'%';x.style.display='block';state.countryFound=true;save();
-  $('mapText').textContent='Megvan: Magyarország! Ceruzával X-et tettél rá: ide megyek. Most pakold össze a hátizsákot.';setTimeout(()=>show('room'),1800)}
- else toast(px<43?'Még egy kicsit arrébb… kelet felé, Európa közepére!':'Hm… lehet, akkor én tudom rosszul?? Magyarország Európa közepén van.')});
+/* Térkép: csippentős nagyítás, húzás, dupla koppintás, ceruza-X */
+/* Magyarország középpontja a festett térképen (kép %-ban), bőkezű célterülettel */
+const HU={x:66,y:45,rx:5.5,ry:3.5};
+let mapS=1,mapTX=0,mapTY=0;
+const mv=$('mapView'),mw=$('mapWorld');
+function clampMap(){const r=mv.getBoundingClientRect();if(!r.width)return;
+ mapS=Math.max(1,Math.min(4.5,mapS));
+ mapTX=Math.max(r.width-r.width*mapS,Math.min(0,mapTX));
+ mapTY=Math.max(r.height-r.height*mapS,Math.min(0,mapTY));}
+function applyMap(){clampMap();mw.style.transform='translate('+mapTX+'px,'+mapTY+'px) scale('+mapS+')';
+ $('pencilX').style.fontSize=(54/mapS)+'px';}
+function zoomAt(cx,cy,ns){const r=mv.getBoundingClientRect();ns=Math.max(1,Math.min(4.5,ns));
+ const px=(cx-r.left-mapTX)/mapS,py=(cy-r.top-mapTY)/mapS;
+ mapTX=cx-r.left-px*ns;mapTY=cy-r.top-py*ns;mapS=ns;applyMap();}
+function mapTap(cx,cy){const wr=mw.getBoundingClientRect();
+ const px=(cx-wr.left)/wr.width*100,py=(cy-wr.top)/wr.height*100;
+ const dx=(px-HU.x)/HU.rx,dy=(py-HU.y)/HU.ry;
+ if(dx*dx+dy*dy<=1){const x=$('pencilX');x.style.left=px+'%';x.style.top=py+'%';x.style.display='block';applyMap();
+  state.countryFound=true;save();
+  $('mapText').textContent='Megvan: Magyarország! Ceruzával X-et tettél rá: ide megyek. Most pakold össze a hátizsákot.';
+  setTimeout(()=>show('room'),1800)}
+ else if(mapS<1.8)toast('Nagyíts rá két ujjal Európára, úgy könnyebb megtalálni Magyarországot!')
+ else toast(px<HU.x-6?'Még egy kicsit arrébb… kelet felé, Európa közepére!':px>HU.x+6?'Még egy kicsit arrébb… nyugat felé, Európa közepére!':py<HU.y?'Még egy kicsit délebbre… Magyarország Európa közepén van.':'Még egy kicsit északabbra… Magyarország Európa közepén van.')}
+const mPtrs=new Map();let mDrag=null,mPinch=null,mTapTimer=null,mLastTap=null;
+mv.addEventListener('pointerdown',e=>{e.preventDefault();mv.setPointerCapture(e.pointerId);
+ mPtrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(mPtrs.size===1)mDrag={x:e.clientX,y:e.clientY,tx:mapTX,ty:mapTY,t:Date.now(),moved:0};
+ else if(mPtrs.size===2){const p=[...mPtrs.values()];
+  mPinch={d:Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y),s:mapS,
+   cx:(p[0].x+p[1].x)/2,cy:(p[0].y+p[1].y)/2};mDrag=null;
+  if(mTapTimer){clearTimeout(mTapTimer);mTapTimer=null}}});
+mv.addEventListener('pointermove',e=>{if(!mPtrs.has(e.pointerId))return;e.preventDefault();
+ mPtrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(mPtrs.size===2&&mPinch){const p=[...mPtrs.values()];
+  const d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);
+  const cx=(p[0].x+p[1].x)/2,cy=(p[0].y+p[1].y)/2;
+  /* nagyítás a két ujj középpontja körül, közben a középpont mozgása húz is */
+  zoomAt(cx,cy,mPinch.s*d/mPinch.d);
+  mapTX+=cx-mPinch.cx;mapTY+=cy-mPinch.cy;mPinch.cx=cx;mPinch.cy=cy;applyMap();return}
+ if(mDrag){mDrag.moved=Math.max(mDrag.moved,Math.abs(e.clientX-mDrag.x)+Math.abs(e.clientY-mDrag.y));
+  mapTX=mDrag.tx+(e.clientX-mDrag.x);mapTY=mDrag.ty+(e.clientY-mDrag.y);applyMap()}});
+function mEnd(e){const wasPinch=mPtrs.size>=2;mPtrs.delete(e.pointerId);
+ if(mPtrs.size<2)mPinch=null;
+ if(wasPinch){mDrag=null;return}
+ if(mDrag&&mDrag.moved<12&&Date.now()-mDrag.t<500){
+  const cx=e.clientX,cy=e.clientY,now=Date.now();
+  if(mLastTap&&now-mLastTap.t<350&&Math.hypot(cx-mLastTap.x,cy-mLastTap.y)<50){
+   if(mTapTimer){clearTimeout(mTapTimer);mTapTimer=null}
+   mLastTap=null;zoomAt(cx,cy,mapS>1.4?1:2.8);}
+  else{mLastTap={x:cx,y:cy,t:now};
+   mTapTimer=setTimeout(()=>{mTapTimer=null;mLastTap=null;mapTap(cx,cy)},300);}}
+ mDrag=null}
+mv.addEventListener('pointerup',mEnd);mv.addEventListener('pointercancel',mEnd);
+mv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,mapS*(e.deltaY<0?1.15:.87))},{passive:false});
 applyMap();
 
 /* Hátizsák: minden tárgy saját képpel és mérettel */
