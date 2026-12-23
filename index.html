@@ -120,6 +120,16 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;backgrou
 #fishScene{position:absolute;inset:0;background:linear-gradient(#bcd7ea 0 35%,#3d7ea6 35% 100%)}
 #bobber{position:absolute;left:50%;top:38%;width:26px;height:26px;border-radius:50%;background:linear-gradient(#d33 50%,#fff 50%);border:2px solid #333;transition:top .25s}
 .reserveAnimal{position:absolute;bottom:18%;width:24%;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.5);border:3px solid rgba(255,248,220,.85)}
+
+#signBody,#letter .panel,#sealBody{left:4%;right:4%;top:2%;max-height:96%;overflow:hidden;display:flex;flex-direction:column;padding:14px 18px;border:1px solid rgba(122,90,46,.55);border-radius:8px 20px 10px 24px/18px 8px 22px 10px;background:radial-gradient(120% 90% at 30% 20%,#f7ead0,#ecd9ae 55%,#dfc48d);box-shadow:inset 0 0 38px rgba(122,90,46,.35),0 18px 50px rgba(0,0,0,.55)}
+#signBody h2,#letter .panel h2,#sealBody h2{font-size:22px;margin:0 0 6px}
+#signBody p,#letter .panel p,#sealBody p{font-size:clamp(13.5px,2.35dvh,18px);line-height:1.36;margin:.4em 0}
+#letter .panel img,#sealBody img{height:min(32dvh,260px);object-fit:cover;object-position:center 35%}
+.signZone{margin-top:auto;flex:none}.signZone .small{margin:0 0 4px}
+#signCanvas{height:84px;background:transparent;border:0;border-radius:0;touch-action:none}
+.signActions{display:flex;gap:10px}.signActions .choice{margin:8px 0 0;padding:11px;text-align:center}
+.signActions .clear{flex:0 0 34%}.signActions .submit{flex:1}
+#toast{pointer-events:none}
 </style></head><body><div id="wrap">
 <button class="btn" id="skip" style="display:none">⏩</button>
 
@@ -129,7 +139,7 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;backgrou
 <section class="screen" id="door"><img class="bg" src="assets/ajto-csukott.jpg" alt=""><button class="hot" id="handle" style="left:0;top:42%;width:62%;height:22%" aria-label="Kilincs"></button></section>
 <section class="screen" id="doorVideo"><video id="doorVid" src="assets/ajto-uj-szoba.mp4" playsinline preload="auto"></video></section>
 
-<section class="screen" id="room"><img class="bg" id="roomBg" src="assets/uj-szoba-feliratnelkul.png" alt="">
+<section class="screen" id="room"><img class="bg roomPlate" id="roomBg" src="assets/uj-szoba-feliratnelkul.png" alt="">
 <button class="hot" data-act="holo" style="left:17%;top:13%;width:34%;height:19%" aria-label="Mentőprofil"></button>
 <button class="hot" data-act="map" style="left:17%;top:33%;width:32%;height:20%" aria-label="Expedíciók térkép"></button>
 <button class="hot" data-act="window" style="left:60%;top:13%;width:40%;height:30%" aria-label="Ablak, sas és hegy: nézzünk körbe a rezervátumban"></button>
@@ -140,9 +150,9 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;backgrou
 <button class="hot" data-act="binoculars" style="left:60%;top:68%;width:18%;height:10%" aria-label="Távcső"></button>
 </section>
 
-<section class="screen" id="letter"><img class="bg" id="letterBg" src="assets/uj-szoba-feliratnelkul.png" alt=""><div class="panel"><h2>O.R.T. küldetés</h2><p>Nyisd ki a borítékot a küldetésért.</p></div><button class="btn back" data-back>← Szoba</button></section>
+<section class="screen" id="letter"><img class="bg roomPlate" id="letterBg" src="assets/uj-szoba-feliratnelkul.png" alt=""><div class="panel"><h2>O.R.T. küldetés</h2><p>Nyisd ki a borítékot a küldetésért.</p></div><button class="btn back" data-back>← Szoba</button></section>
 
-<section class="screen" id="notebook"><img class="bg" id="noteBg" src="assets/uj-szoba-boritek-nelkul.jpg" alt=""><div class="panel" id="noteBody"></div><button class="btn back" data-back>← Szoba</button></section>
+<section class="screen" id="notebook"><img class="bg roomPlate" id="noteBg" src="assets/uj-szoba-boritek-nelkul.jpg" alt=""><div class="panel" id="noteBody"></div><button class="btn back" data-back>← Szoba</button></section>
 
 <section class="screen" id="enc"><img class="bg" src="assets/enc-hologram.jpg" alt="">
 <div id="holoHead"><div class="kicker">O.R.T. ÁLLATKUTATÓ MODUL</div><h2>Állatok Enciklopédiája</h2>
@@ -169,15 +179,15 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;backgrou
 
 <section class="screen" id="habitat"><img class="bg" src="assets/rezervatum-taj.jpg" alt=""><div class="panel" style="top:6%"><h2>Élőhely kialakítása</h2><p id="habText">Az állat biztonságban megérkezett. Most alakítsd ki az élőhelyét.</p><div id="habChoices"></div></div><button class="btn back" data-back>← Szoba</button></section>
 
-<section class="screen" id="profile"><img class="bg" src="assets/uj-szoba-boritek-nelkul.jpg" alt=""><div class="panel"><h2>Mentőprofil</h2><div id="profileBody"></div><button class="choice" id="resetSave">Mentés törlése, új játék</button></div><button class="btn back" data-back>← Szoba</button></section>
+<section class="screen" id="profile"><img class="bg roomPlate" src="assets/uj-szoba-boritek-nelkul.jpg" alt=""><div class="panel"><h2>Mentőprofil</h2><div id="profileBody"></div><button class="choice" id="resetSave">Mentés törlése, új játék</button></div><button class="btn back" data-back>← Szoba</button></section>
 
 <section class="screen" id="reserve"><div id="reserveWorld"><img class="taj" src="assets/rezervatum-taj.jpg" alt=""></div><div class="caption" style="bottom:12%">A rezervátum — a megmentett állatok a saját élőhelyükön.</div><button class="btn back" id="recallBtn">Drón visszahívása</button></section>
 
 
 <section class="screen" id="owlVideo"><video id="owlVid" playsinline preload="auto"></video><div class="caption" id="owlMsg"></div></section>
-<section class="screen" id="sign"><img class="bg" src="assets/uj-szoba-boritek-nelkul.jpg" alt=""><div class="panel" id="signBody"></div></section>
-<section class="screen" id="seal"><img class="bg" src="assets/uj-szoba-boritek-nelkul.jpg" alt=""><div class="panel" id="sealBody"></div></section>
-<section class="screen" id="evening"><img class="bg" src="assets/uj-szoba-boritek-nelkul.jpg" alt="" style="filter:brightness(.45) saturate(.8)"><div class="caption" style="bottom:30%">Este lett a rezervátumban.<br>A bagoly ásít, ideje aludni.<br><span class="small">Holnap reggel új boríték érkezik.</span></div><button class="btn next" id="sleepBtn" style="right:50%;transform:translateX(50%);bottom:12%">Alvás</button></section>
+<section class="screen" id="sign"><img class="bg roomPlate" src="assets/uj-szoba-boritek-nelkul.jpg" alt=""><div class="panel" id="signBody"></div></section>
+<section class="screen" id="seal"><img class="bg roomPlate" src="assets/uj-szoba-boritek-nelkul.jpg" alt=""><div class="panel" id="sealBody"></div></section>
+<section class="screen" id="evening"><img class="bg roomPlate" src="assets/uj-szoba-boritek-nelkul.jpg" alt="" style="filter:brightness(.45) saturate(.8)"><div class="caption" style="bottom:30%">Este lett a rezervátumban.<br>A bagoly ásít, ideje aludni.<br><span class="small">Holnap reggel új boríték érkezik.</span></div><button class="btn next" id="sleepBtn" style="right:50%;transform:translateX(50%);bottom:12%">Alvás</button></section>
 <section class="screen" id="fish"><div id="fishScene"></div><div id="bobber"></div><div class="caption" id="fishText" style="bottom:auto;top:7%">Várj csendben… amikor a kapásjelző elmerül, vágj be!</div><button class="btn next" id="fishBtn" style="right:50%;transform:translateX(50%);bottom:6%">Bevágás</button></section>
 <div id="fadeBlack"></div><div id="toast"></div>
 </div>
@@ -237,26 +247,32 @@ $('introTap').onclick=()=>{if(returnMode||sceneLock||scene>=scenes.length-1)retu
 $('playBtn').onclick=()=>{if(returnMode){const next=returnMode;returnMode=false;$('playBtn').style.display='none';if(next==='newDay')newMissionEnvelope();else if(next==='sealed')continueAfterSeal();else enterRoom();return}show('gateVideo');playVideo($('gateVid'),()=>show('door'))};
 function playVideo(v,done){v.currentTime=0;const p=v.play();if(p)p.catch(()=>{toast('A videó nem indult el. Koppints újra!')});v.onended=done;v.onclick=()=>{if(v.paused)v.play()}} 
 $('handle').onclick=()=>{show('doorVideo');playVideo($('doorVid'),()=>enterRoom())};
-function owlClip(src,msg,done){show('owlVideo');$('owlMsg').textContent=msg||'';const v=$('owlVid');v.src=src;playVideo(v,done)}
-function continueAfterSeal(){if(state.missionsToday>=4)show('evening');else newMissionEnvelope()}
-function enterRoom(){if(state.missionStage==='sealed'){continueAfterSeal();return}if(!state.creatorSigned){owlClip('assets/bagoly-be.mp4','A fülesbagoly borítékkal érkezik…',()=>{state.owlInRoom=true;save();showSign('creator')})}else if(!state.contractSigned){owlClip('assets/bagoly-be.mp4','A bagoly visszatér a szerződéssel…',()=>showSign('contract'))}else if(state.missionStage==='none'){newMissionEnvelope()}else show('room')}
+function owlClip(src,msg,done){show('owlVideo');$('owlMsg').textContent=msg||'';const v=$('owlVid');v.poster=src.includes('bagoly-be')?'assets/uj-szoba-boritek-nelkul.jpg':'assets/szoba-bagoly-boritek.jpg';v.src=src;playVideo(v,()=>{state.owlInRoom=src.includes('bagoly-be');save();refreshRoom();if(done)done()})}
+function continueAfterSeal(){if(state.missionsToday>=4)owlClip('assets/bagoly-be.mp4','A bagoly visszatér éjszakára…',()=>show('evening'));else newMissionEnvelope()}
+function enterRoom(){if(state.missionStage==='sealed'){continueAfterSeal();return}if(!state.creatorSigned){owlClip('assets/bagoly-be.mp4','A fülesbagoly borítékkal érkezik…',()=>showSign('creator'))}else if(!state.contractSigned){owlClip('assets/bagoly-be.mp4','A bagoly visszatér a szerződéssel…',()=>showSign('contract'))}else if(state.missionStage==='none'){newMissionEnvelope()}else if(state.missionStage==='envelope'&&!state.owlInRoom){owlClip('assets/bagoly-be.mp4','A bagoly új küldetést hoz…',()=>show('room'))}else{refreshRoom();show('room')}}
 function showSign(kind){show('sign');const creator=kind==='creator';$('signBody').innerHTML=creator?'<h2>A készítő levele</h2><p>Szia, Vadleső!</p><p>A bagoly hozza neked a küldetéseket. Olvasd el a borítékot, keresd meg az állat országát a térképen, pakolj a hátizsákba, fényképezd le az állatot, építs neki élőhelyet, és pecsételd le a küldetést.</p><p>Egyetlen jó fénykép elég a faj megmentéséhez.</p><p><b>Kérlek, írd alá.</b></p>':'<h2>O.R.T. — ÉDEN PROJEKT</h2><p><b>Szerződés a Vadlesővel</b></p><p>Az O.R.T. vállalat megbízza a Vadlesőt, hogy felkutassa, megismerje és megmentse a Föld állatvilágát.</p><p>A Vadleső vállalja, hogy minden állatot tisztelettel kezel, élőhelyet épít neki a rezervátumban, és minden küldetést pecséttel zár le.</p><p>Cserébe az O.R.T. minden segítséget megad: felszerelést, térképet, és egy hűséges baglyot, aki a küldetéseket hozza és viszi.</p>';
- const c=document.createElement('canvas');c.id='signCanvas';c.width=600;c.height=220;$('signBody').appendChild(c);
- const hint=document.createElement('p');hint.className='small';hint.textContent='Írd alá az ujjaddal a vonal felett:';$('signBody').appendChild(hint);
- const btn=document.createElement('button');btn.className='choice';btn.textContent='Aláírtam, add oda a bagolynak';btn.disabled=true;btn.style.opacity=.5;$('signBody').appendChild(btn);
- const ctx=c.getContext('2d');ctx.strokeStyle='#3a2a16';ctx.lineWidth=5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(30,180);ctx.lineTo(570,180);ctx.strokeStyle='#a88a55';ctx.lineWidth=2;ctx.stroke();ctx.strokeStyle='#2a1c0c';ctx.lineWidth=5;
- let drawing=false,signed=false,last=null;const pos=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};
+ const zone=document.createElement('div');zone.className='signZone';$('signBody').appendChild(zone);
+ const hint=document.createElement('p');hint.className='small';hint.textContent='Írd alá az ujjaddal a vonal felett:';zone.appendChild(hint);
+ const c=document.createElement('canvas');c.id='signCanvas';zone.appendChild(c);
+ const actions=document.createElement('div');actions.className='signActions';zone.appendChild(actions);
+ const clearBtn=document.createElement('button');clearBtn.className='choice clear';clearBtn.textContent='Törlés';actions.appendChild(clearBtn);
+ const btn=document.createElement('button');btn.className='choice submit';btn.textContent='Aláírtam, add oda a bagolynak';btn.disabled=true;btn.style.opacity=.5;actions.appendChild(btn);
+ const ctx=c.getContext('2d');let drawing=false,signed=false,last=null,stroke=0;
+ const drawLine=()=>{ctx.clearRect(0,0,c.width,c.height);ctx.beginPath();ctx.moveTo(24,c.height-34);ctx.lineTo(c.width-24,c.height-34);ctx.strokeStyle='#a88a55';ctx.lineWidth=2;ctx.stroke();ctx.strokeStyle='#2a1c0c';ctx.lineWidth=5;ctx.lineCap='round'};
+ c.width=Math.max(300,c.clientWidth*2);c.height=168;drawLine();
+ clearBtn.onclick=()=>{drawLine();signed=false;stroke=0;btn.disabled=true;btn.style.opacity=.5};
+ const pos=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};
  c.addEventListener('pointerdown',e=>{drawing=true;last=pos(e);c.setPointerCapture(e.pointerId)});
- c.addEventListener('pointermove',e=>{if(!drawing)return;const p=pos(e);ctx.beginPath();ctx.moveTo(last[0],last[1]);ctx.lineTo(p[0],p[1]);ctx.stroke();last=p;if(!signed){signed=true;btn.disabled=false;btn.style.opacity=1}});
- c.addEventListener('pointerup',()=>drawing=false);
+ c.addEventListener('pointermove',e=>{if(!drawing)return;const p=pos(e);ctx.beginPath();ctx.moveTo(last[0],last[1]);ctx.lineTo(p[0],p[1]);ctx.stroke();stroke+=Math.hypot(p[0]-last[0],p[1]-last[1]);last=p;if(!signed&&stroke>120){signed=true;btn.disabled=false;btn.style.opacity=1}});
+ c.addEventListener('pointerup',()=>drawing=false);c.addEventListener('pointercancel',()=>drawing=false);
  btn.onclick=()=>{if(creator){state.creatorSigned=true;save();owlClip('assets/bagoly-ki.mp4','A bagoly elviszi a levelet…',()=>owlClip('assets/bagoly-be.mp4','Visszatér az O.R.T. szerződésével…',()=>showSign('contract')))}else{state.contractSigned=true;save();owlClip('assets/bagoly-ki.mp4','A bagoly elviszi a szerződést…',()=>newMissionEnvelope())}}}
-function newMissionEnvelope(){const a=pickMission();if(!a){toast('Az 1. szint minden állata megmentve!');show('room');return}state.missionId=a.id;state.missionStage='envelope';state.envelopeRead=false;state.countryFound=false;state.photo=false;state.returned=false;state.habitatStep=0;state.packed=[];save();owlClip('assets/bagoly-be.mp4','A bagoly új küldetést hoz…',()=>{state.owlInRoom=true;save();show('room');toast('Új boríték az asztalon!')})}
+function newMissionEnvelope(){const a=pickMission();if(!a){toast('Az 1. szint minden állata megmentve!');show('room');return}state.missionId=a.id;state.missionStage='envelope';state.envelopeRead=false;state.countryFound=false;state.photo=false;state.returned=false;state.habitatStep=0;state.packed=[];save();owlClip('assets/bagoly-be.mp4','A bagoly új küldetést hoz…',()=>show('room'))}
 
 /* Szoba */
-function refreshRoom(){const hasEnv=state.missionStage==='envelope'&&!state.envelopeRead;const bg=hasEnv?'assets/uj-szoba-feliratnelkul.png':'assets/uj-szoba-boritek-nelkul.jpg';$('roomBg').src=bg;$('noteBg').src='assets/uj-szoba-boritek-nelkul.jpg';$('letterBg').src=bg;$('envelopeHot').style.display=hasEnv?'block':'none'}
+function refreshRoom(){const env=state.missionStage==='envelope'&&!state.envelopeRead;const src=state.owlInRoom?(env?'assets/szoba-bagoly-boritek.jpg':'assets/szoba-bagoly.jpg'):(env?'assets/uj-szoba-feliratnelkul.png':'assets/uj-szoba-boritek-nelkul.jpg');document.querySelectorAll('.roomPlate').forEach(i=>{if(!i.src.endsWith(src))i.src=src});$('envelopeHot').style.display=env?'block':'none'}
 document.querySelectorAll('#room .hot').forEach(b=>b.onclick=()=>{
  const a=b.dataset.act;
- if(a==='envelope'){const an=curAnimal();if(!an){toast('Még nincs küldetés.');return}$('letter').querySelector('.panel').innerHTML='<h2>O.R.T. küldetés — 1. szint: Otthon körül</h2><img src="'+an.image+'" alt="'+an.name+'"><p><b>Állat:</b> '+an.name+'<br><b>Ország:</b> Magyarország<br><b>Élőhely:</b> '+an.habitat+'</p><p>'+(an.catch==='fishing'?'Ezt az állatot horgászattal kell megtalálni. Ne felejts horgászbotot pakolni!':'Egyetlen jó fénykép elég a faj megmentéséhez.')+' A küldetést a jegyzettömbben is megtalálod.</p>';show('letter');state.envelopeRead=true;state.missionStage='map';state.stage='desk';save()}
+ if(a==='envelope'){const an=curAnimal();if(!an){toast('Még nincs küldetés.');return}$('letter').querySelector('.panel').innerHTML='<h2>O.R.T. küldetés — 1. szint: Otthon körül</h2><img src="'+an.image+'" alt="'+an.name+'"><p><b>Állat:</b> '+an.name+'<br><b>Ország:</b> Magyarország<br><b>Élőhely:</b> '+an.habitat+'</p><p>'+(an.catch==='fishing'?'Ezt az állatot horgászattal kell megtalálni. Ne felejts horgászbotot pakolni!':'Egyetlen jó fénykép elég a faj megmentéséhez.')+' A küldetést a jegyzettömbben is megtalálod.</p>';state.envelopeRead=true;state.missionStage='map';state.stage='desk';save();refreshRoom();show('letter')}
  else if(a==='notebook'){renderNotebook();show('notebook')}
  else if(a==='enc'){const all=ENC_ANIMALS();if(!all.length){toast('Az enciklopédia még üres. Ments meg egy állatot, és megjelenik itt!');return}$('encSearch').value='';showAnimal(all[0]);show('enc')}
  else if(a==='map'){if(!state.envelopeRead)toast('Előbb olvasd el az asztalon lévő borítékot!');else{$('mapText').textContent='Húzd a térképet, keresd meg Magyarországot, majd koppints rá: ceruzával X-et teszünk oda — ide megyek!';show('map')}}
